@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REX-TY BURGER</title>
+    <link rel="stylesheet" href="estilosG.css">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <script type="module" src="prb.js"></script>
+
+
+    <style>
+        :root{
+            --bg:#aac279;
+            --brand:#74913b;
+            --nav:#113121;
+            --white:#ffffff;
+        }
+
+        /* Layout principal */
+        .site {
+            display:flex;
+            flex-direction:column;
+            min-height:100vh;
+            align-items:center;
+            padding: 10px; /* Reduje el padding */
+            gap:16px;
+            box-sizing: border-box; /* Asegura que el padding no afecte el ancho total */
+        }
+
+        /* tarjetas */
+        .card {
+            width:min(90%, 95%); /* Uso 95% para dejar un poco de margen en móvil */
+            height:auto; /* Cambiado de 100% a auto para que crezca con el contenido */
+            max-width:1500px;
+            background:#ffffff;
+            border-radius:12px;
+            padding:20px; /* Incrementé el padding para mejor espaciado */
+            box-shadow:0 10px 20px rgba(0, 0, 0, 0.4);
+            text-align:center;
+        }
+
+        .card h2 {
+            margin:0 0 8px;
+            font-size:clamp(18px,3.2vw,24px);
+            color:#12321b;
+        }
+
+        .card p {
+            margin:0;
+            color:#3b5a3e;
+            font-size:clamp(13px,2.2vw,15px);
+        }
+
+        /* Responsive para tarjetas muy pequeñas */
+        @media (max-width:480px){
+            .card {padding:15px;}
+        }
+
+        /* Imagen del logo principal del header */
+        @media (max-width: 768px) {
+            .logo-img {
+                height: 70px; /* Ajuste que ya tenías */
+            }
+        }
+
+        /* Bienvenida en una línea con la imagen */
+        .welcome{
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            gap:10px;
+            flex-wrap: wrap; /* Añadido para que se envuelva en pantallas pequeñas */
+        }
+        .welcome h2{
+            margin:0;
+            font-size:clamp(18px,2.5vw,22px);
+            color:#12321b;
+            font-weight:700;
+        }
+        .logo-img2 {
+            height: 35px;
+            /* max-width: 3000px; Eliminado, innecesario con height */
+            width: auto;
+            display: inline-block;
+            object-fit: contain;
+        }
+
+        .logo-img3 {
+            height: clamp(100px, 15vw, 150px); /* Usando clamp() para tamaño responsivo */
+            max-width: 100%; /* Asegura que no se salga */
+            width: auto;
+            filter: drop-shadow(0 0px 10px rgba(113, 134, 55, 0.938));
+            display: inline-block;
+            object-fit: contain;
+        }
+        
+        /* Estilos de Redes Sociales */
+        .imagen {
+            border-radius: 50%;
+            box-shadow: 0px 0px 15px 15px #113121;
+            cursor: pointer;
+            width: clamp(60px, 15vw, 100px); /* Hago el tamaño responsivo */
+            height: clamp(60px, 15vw, 100px);
+            transition: transform 0.3s ease; /* Transición más moderna */
+        }
+
+        .contenedor:hover .imagen {
+            -webkit-transform: scale(1.1); /* Reduje la escala para que no se salga */
+            transform: scale(1.1);
+        }
+
+        .image-container {
+            display: flex; 
+            flex-direction: row; 
+            justify-content: space-around; /* Usar space-around o space-evenly */
+            align-items: center; 
+            width: 100%; /* Ajustado a 100% */
+            padding: 10px 0;
+            flex-wrap: wrap; /* ¡Clave para la responsividad! */
+            margin-top: 15px;
+        }
+        
+        .image-container .contenedor { /* Contenedor de cada imagen de red social */
+            margin: 10px; 
+            flex-basis: auto; /* Permite que el elemento se ajuste automáticamente */
+        }
+
+        /* Estilo del Mapa */
+        #lienzoMapa {
+            width: 90%; /* ¡Importante para que sea responsivo! */
+            height: 300px; /* Altura fija para evitar desbordamiento */
+            margin: 20px auto; 
+            border: 8px solid; 
+            border-color: #113121; 
+            box-shadow: 0px 10px 40px #113121; 
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div style="padding-top: 15px;">
+            <h6>
+             
+              
+                <img src="RecursosGraficos/logoSF.png" alt="REX-TY BURGUER" class="logo-img">
+            </h6>
+        </div>
+
+        <nav>
+            <button class="menu-toggle" aria-label="Abrir menú">☰</button>
+            <ul class="menu">
+                
+                <li><a href="INDEX.HTML">Inicio</a></li>
+                <li><a href="SOBRENOSOTROS.HTML">Sobre Nosotros</a></li>
+                <li><a href="PROMOCIONES.html">Promociones</a></li>
+                <li><a href="CLIENTE.html">Clientes</a></li>
+                <li><a href="EMPLEADOS.html">Empleados</a></li>
+            </ul>
+        </nav>
+        <br>
+        <br>
+    </header>
+
+    <main class="site" role="main">
+      <br>
+      <br>
+   
+        <section class="card" id="bienvenido">
+            <img src="RecursosGraficos/nombre.png" alt="REX-TY BURGUER" class="logo-img3">
+            <div class="welcome">
+                <h2>Bienvenido a :</h2>
+                <img src="RecursosGraficos/logoSF.png" alt="REX-TY BURGUER" class="logo-img2">
+            </div>
+            <p style="margin-top: 10px;">“Aquí lo único que se extinguirá, será tu apetito” </p>
+        </section>
+
+        <section class="card" id="quienes-somos">
+            <h2>¿Quiénes somos?</h2>
+            <p>Somos un emprendimiento familiar en crecimiento. Elaboramos hamburguesas y hot dogs con nuestra receta casera, conservando el sabor y la tradición de casa.</p>
+        </section>
+
+        <section class="card" id="redes">
+            <h2>Redes Sociales</h2>
+            <p>Síguenos en nuestras redes sociales para ser el primero en enterarte de nuestras promociones especiales.</p>
+            
+            <div class="image-container">
+                <div class="contenedor">
+                    <img class="imagen" src="RecursosGraficos/instagramlog.png" alt="Instagram" data-link="https://www.instagram.com/rex_ty_burger?igsh=Ymt3Y3Z6MWRoanh1">
+                </div>
+                <div class="contenedor">
+                    <img class="imagen" src="RecursosGraficos/whatsapp.png" alt="WhatsApp" data-link="https://wa.me/522291075185">
+                </div>
+                <div class="contenedor">
+                    <img class="imagen" src="RecursosGraficos/facebooklog.png" alt="Facebook" data-link="https://www.facebook.com/share/1DU57cFy2V/">
+                </div>
+               
+            </div>
+        </section>
+
+        <section class="card" id="ubicacion">
+            <h2>Ubicación</h2>
+            <p>C. Huitzilopochtli, esquina monte Alban, Loc. El Tejar, Col. México, Medellín de Bravo, Ver.</p>
+            
+            <div id="lienzoMapa"></div>
+        </section>
+        <br>
+        <br>
+    </main>
+    
+    <footer>
+        <p>&copy; 2025 REX-TY BURGUER. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        const toggle = document.querySelector('.menu-toggle');
+        const menu = document.querySelector('.menu');
+        toggle.addEventListener('click', () => {
+            menu.classList.toggle('visible');
+        });
+    </script>
+
+    <script>
+        const imagenes = document.querySelectorAll('.imagen');
+        imagenes.forEach(imagen => {
+            imagen.addEventListener('click', () => {
+                const link = imagen.dataset.link;
+                window.open(link, '_blank');
+                imagen.classList.add('active');
+                setTimeout(() => {
+                    imagen.classList.remove('active');
+                }, 500);
+            });
+        });
+    </script>
+    
+    <script src="https://maps.googleapis.com/maps/api/js?v=3.exp"></script>
+    <script>
+        var initialLatitude = 19.08193976271353; 
+        var initialLongitude = -96.15394052157008; 
+        var map; 
+
+        function initialize() {
+            var mapOptions = {
+                zoom: 17, 
+                center: new google.maps.LatLng(initialLatitude, initialLongitude),
+                mapTypeId: google.maps.MapTypeId.ROADMAP
+            };
+            map = new google.maps.Map(document.getElementById('lienzoMapa'), mapOptions);
+           
+            new google.maps.Marker({
+                position: new google.maps.LatLng(initialLatitude, initialLongitude),
+                map: map,
+                title: 'REX-TY BURGUER'
+            });
+        }
+
+        google.maps.event.addDomListener(window, 'load', initialize);
+  
+        google.maps.event.addDomListener(window, "resize", function() {
+            var center = map.getCenter();
+            google.maps.event.trigger(map, "resize");
+            map.setCenter(center); 
+        });
+    </script>
+    
+</body>
+</html>

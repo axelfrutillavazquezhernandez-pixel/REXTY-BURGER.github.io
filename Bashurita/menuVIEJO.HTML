@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REX-TY BURGER</title>
+    <!--<link rel="stylesheet" href="estilosG.css">--->
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+    <style>
+        /* === ESTILOS GENERALES === */
+        body {
+            height:100%;
+            box-sizing:border-box;
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #9fb870;
+            color: white;
+        }
+
+         
+        header {
+            text-align: center;
+            background-color: #74913b;
+            padding: 15px;
+            position: relative;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.6em;
+        }
+
+        /* === MENÚ === */
+        nav {
+            position: relative;
+            margin-top: 10px;
+        }
+
+        nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            background-color: #113121;
+            transition: background 0.3s;
+            display: block;
+        }
+
+        nav ul li a:hover {
+            background-color: #113121;
+        }
+
+        /* === BOTÓN MENÚ MÓVIL === */
+        .menu-toggle {
+            display: none;
+           background: #113121;
+            color: white;
+            font-size: 1.8em;
+            border: none;
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            cursor: pointer;
+        }
+
+        /* === CONTENIDO === */
+        main.contenido {
+            display: flex;
+            flex-wrap: nowrap;
+            justify-content: space-between;
+            padding: 15px;
+
+            gap: 10px;
+        }
+
+        iframe {
+            border: none;
+            border-radius: 8px;
+        }
+
+        /* Tamaños normales de escritorio */
+        /* Permite que el iframe crezca y tenga un mínimo razonable */
+        .frame-principal {
+            width: 100%;
+            height: auto;
+            min-height: 1025PX;
+        }
+
+   
+        /* === PIE DE PÁGINA === */
+        footer {
+            text-align: center;
+            background-color: #74913b;
+            padding: 10px;
+            font-size: 0.9em;
+        }
+
+          h1 {
+            margin: 0;
+            font-size: 1.6em;
+        }
+
+        /* Imagen de logo en lugar de texto */
+        .logo-img {
+            height: 70px;
+            max-width: 3000px;
+            width: auto;
+            display: inline-block;
+            object-fit: contain;
+        }
+
+        @media (max-width: 768px) {
+            .logo-img {
+                height: 70px;
+            }
+            /* ...existing responsive rules... */
+        }
+
+        /* === RESPONSIVE PARA MÓVILES === */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            nav ul {
+                display: none;
+                flex-direction: column;
+                background: #113121;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                z-index: 10;
+            }
+
+            nav ul.visible {
+                display: flex;
+            }
+
+            main.contenido {
+                flex-direction: column;
+                align-items: center;
+                padding: 10px;
+            }
+
+            .frame-principal{
+                width: 100%;
+                height: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+       <!------ <h1>REX-TY BURGUER</h1>--->
+
+        <h1>
+            <img src="/RecursosGraficos/logoSF.png" alt="REX-TY BURGUER" class="logo-img">
+       </h1>
+
+        <nav>
+            <button class="menu-toggle" aria-label="Abrir menú">☰</button>
+            <ul class="menu">
+                <li><a href="PRB.HTML">Inicio</a></li>
+                <li><a href="menu.html">Menú</a></li>
+                
+            </ul>
+        </nav>
+    </header>
+
+    <main class="contenido">
+        <iframe src="menuINTERACTIVObd.html" class="frame-principal"></iframe>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 REX-TY BURGUER. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        // === SCRIPT DEL MENÚ MÓVIL ===
+        const toggle = document.querySelector('.menu-toggle');
+        const menu = document.querySelector('.menu');
+        toggle.addEventListener('click', () => {
+            menu.classList.toggle('visible');
+        });
+    </script>
+
+<script>
+        const iframe = document.querySelector('.frame-principal');
+
+        function resizeIframe(){
+            try {
+            const doc = iframe.contentDocument || iframe.contentWindow.document;
+            const height = Math.max(
+                doc.documentElement.scrollHeight,
+                doc.body.scrollHeight
+            );
+            iframe.style.height = height + 'px';
+            } catch (e) {
+            // Si es cross-origin no se puede acceder; deja una altura por defecto
+            iframe.style.height = '100vh';
+            }
+        }
+
+        iframe.addEventListener('load', resizeIframe);
+        window.addEventListener('resize', resizeIframe);
+        // Opcional: reajusta periódicamente si el contenido cambia dinámicamente
+        const intervalId = setInterval(resizeIframe, 500);
+        // Si quieres parar el intervalo en algún momento: clearInterval(intervalId);
+        </script>
+
+
+</body>
+</html>

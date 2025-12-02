@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script type="module" src="VALIDARADMIN.js"></script>
+  <link rel="stylesheet" href="estilosG.css">
+
+  <title>ACCESO RESTRINGIDO</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f8f8f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    form {
+      background-color: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      width: 300px;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      background-color: #134d0c;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #66bb5e;
+    }
+  </style>
+</head>
+
+<body>
+
+  <form id="VALIDARADMINForm">
+    <h2 style="color: #134d0c;">ACCESO EMPLEADOS</h2>
+    <p id="ACCESORESTRINGIDO" style="color:rgb(132, 180, 0);">ACCESO RESTRINGIDO, Si no es un administrador por favor regrese a la pagina de inicio.</p>
+
+    <input type="text" id="nombre" placeholder="Nombre Empleado" required>
+    <input type="password" id="contraseña" placeholder="Contraseña" required>
+
+    <br><br>
+
+    <button type="submit">INGRESAR</button>
+    <p id="mensaje" style="color:green;"></p>
+
+     <center>
+  <button id="REGRESARCLIENTE">Volver a Inicio</button>
+</center>
+  <script>
+    document.getElementById('REGRESARCLIENTE').addEventListener('click', function() {
+        window.location.href = 'index.html';
+    });
+  </script>
+
+
+  </form>
+
+  <script type="module">
+    import { db } from "./firebase.js";
+    import { collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const form = document.getElementById("VALIDARADMINForm");
+    const mensaje = document.getElementById("mensaje");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const nombreIngresado = document.getElementById("nombre").value.trim();
+      const contrasenaIngresada = document.getElementById("contraseña").value;
+
+      mensaje.textContent = "";
+
+      try {
+        if (nombreIngresado === "" || contrasenaIngresada === "") {
+          throw new Error("Por favor, ingresa el nombre de empleado y la contraseña.");
+        }
+
+        const empleadosRef = collection(db, "empleados");
+        const q = query(empleadosRef, where("Nombre", "==", nombreIngresado));
+        const querySnapshot = await getDocs(q);
+
+        if (querySnapshot.empty) {
+          throw new Error("Nombre de empleado o Contraseña incorrectos. \nSi no es un empleado, por favor regrese a la página principal.");
+        }
+
+        const empleadoData = querySnapshot.docs[0].data();
+
+        if (empleadoData.contraseña === contrasenaIngresada) {
+          mensaje.style.color = "green";
+          mensaje.textContent = "✅ Acceso concedido. Redirigiendo...";
+
+          sessionStorage.setItem("empleadoNombre", nombreIngresado);
+          window.location.href = "EMPLEADOS.html";
+        } else {
+          throw new Error("Nombre de empleado o Contraseña incorrectos. \nSi no es un empleado, por favor regrese a la página principal.");
+        }
+
+      } catch (error) {
+        mensaje.style.color = "red";
+        mensaje.textContent = "⚠️ Error: " + error.message;
+      }
+    });
+  </script>
+
+</body>
+</html>

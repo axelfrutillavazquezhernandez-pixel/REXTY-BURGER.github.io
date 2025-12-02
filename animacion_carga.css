@@ -1,0 +1,59 @@
+/* Fondo del loader */
+.loader {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle, #6ea34f 0%, #3d6c2c 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 999999;
+    transition: opacity .6s ease, visibility .6s ease;
+}
+
+/* Contenedor de hamburguesas */
+.anim-container {
+    display: flex;
+    gap: 40px;
+    margin-bottom: 20px;
+}
+
+/* Hamburguesas */
+.burger {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 10px rgba(0,0,0,0.25));
+}
+
+/* Rebote suave */
+@keyframes bounceAnim {
+    0%   { transform: translateY(0); }
+    50%  { transform: translateY(-25px); }
+    100% { transform: translateY(0); }
+}
+
+/* Animaciones con distinto tiempo para que no reboten igual */
+.bounce {
+    animation: bounceAnim 1s ease-in-out infinite;
+}
+.bounce2 {
+    animation: bounceAnim 1.2s ease-in-out infinite;
+}
+.bounce3 {
+    animation: bounceAnim 0.9s ease-in-out infinite;
+}
+
+/* Texto */
+.loader-text {
+    color: #fff;
+    font-size: 22px;
+    font-weight: 700;
+    text-shadow: 0 3px 8px rgba(0,0,0,0.25);
+}
+
+/* Cuando se oculte */
+.loader.hide {
+    opacity: 0;
+    visibility: hidden;
+}

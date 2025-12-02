@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REX-TY BURGER</title>
+  <link rel="stylesheet" href="estilosG.css">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+  <style>
+  
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background:#9fb870; 
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    iframe {
+      width: 95%;
+      height: 85vh;
+      border: none;
+      border-radius: 20px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Responsivo */
+    @media (max-width: 768px) {
+      iframe {
+        width: 98%;
+        height: 80vh;
+        border-radius: 15px;
+      }
+    }
+
+
+  /* Imagen del logo principal del header */
+        @media (max-width: 768px) {
+            .logo-img {
+                height: 70px; /* Ajuste que ya tenías */
+            }
+        }
+
+  </style>
+</head>
+
+<body>
+  <header>
+    <h6>
+      <br><br>
+      <img src="RecursosGraficos/logoSF.png" alt="REX-TY BURGUER" class="logo-img">
+      <br>
+    </h6>
+    <nav>
+      <button class="menu-toggle" aria-label="Abrir menú">☰</button>
+      <ul class="menu">
+        <li><a href="INDEX.HTML">Inicio</a></li>
+        <li><a href="MENU.HTML">Menú</a></li>
+        <li><a href="PROMOCIONES.html">Promociones</a></li>
+        <li><a href="CLIENTE.html">Clientes</a></li>
+        <li><a href="EMPLEADOS.html">Empleados</a></li>
+      </ul>
+    </nav>
+
+    <br><br>
+  </header>
+
+  <main>
+    <iframe src="menuINTERACTIVObd.html" class="frame-principal"></iframe>
+  </main>
+
+   <center>
+  <button id="Hacerunp" style="padding:10px; width: 90%;height: 70px; alignment-baseline: center; border-radius: 25px; background:#18611b; font-size: 25px; font-family: 'MiFuente1'; color:white; border:none;; box-shadow: 10px 10px 10px black;">Hacer Un Pedido</button>
+<br><br>
+</center>
+  <script>
+    document.getElementById('Hacerunp').addEventListener('click', function() {
+        window.location.href = 'MenuHACERPEDIDO.html';
+    });
+  </script>
+
+  <footer>
+    <p>&copy; 2025 REX-TY BURGUER. Todos los derechos reservados.</p>
+  </footer>
+
+  <script>
+    // Menú móvil
+    const toggle = document.querySelector('.menu-toggle');
+    const menu = document.querySelector('.menu');
+    toggle.addEventListener('click', () => {
+      menu.classList.toggle('visible');
+    });
+  </script>
+</body>
+</html>

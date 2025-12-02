@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="es">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menú Interactivo</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      
+            background-image: url(fonodmenu.png);
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #9fb870 0%, #c2d69b 100%);
+      min-height: 100%;
+      padding: 2rem 1rem;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 3rem;
+      color: white;
+    }
+
+    .header h1 {
+      font-size: 3rem;
+      margin: 0 0 0.5rem 0;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .header p {
+      font-size: 1.2rem;
+      opacity: 0.9;
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-button {
+      background: white;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .tab-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+    }
+
+    .tab-button.active {
+      background: #113121;
+      color: white;
+    }
+
+    .menu-section {
+      display: none;
+    }
+
+    .menu-section.active {
+      display: block;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .menu-item {
+      background: white;
+      border-radius: 20px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .menu-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(255,107,107,0.1) 0%, rgba(118,75,162,0.1) 100%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .menu-item:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    }
+
+    .menu-item:hover::before {
+      opacity: 1;
+    }
+
+    .item-icon {
+      width: 200px;
+      height: 200px;
+      margin-bottom: 0.5rem;
+      border-radius: 10px;
+      object-fit: cover;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .item-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 0.5rem;
+    }
+
+    .item-price {
+      font-size: 1.5rem;
+      color: #ffcd27;
+      font-weight: 700;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      animation: modalFadeIn 0.3s ease;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 30px;
+      padding: 2.5rem;
+      max-width: 500px;
+      width: 100%;
+      position: relative;
+      animation: modalSlideIn 0.3s ease;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    @keyframes modalSlideIn {
+      from {
+        transform: scale(0.8) translateY(50px);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .close-button {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: #8ac77e86;
+      color: white;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .close-button:hover {
+      background: #789682;
+      transform: rotate(90deg);
+    }
+
+    .modal-icon {
+      font-size: 5rem;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .modal-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #333;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .modal-description {
+      font-size: 1.1rem;
+      color: #666;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      line-height: 1.6;
+    }
+
+    .modal-details {
+      background: #f8f9fa;
+      border-radius: 15px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.8rem;
+      font-size: 1rem;
+    }
+
+    .detail-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .detail-label {
+      color: #666;
+      font-weight: 600;
+    }
+
+    .detail-value {
+      color: #333;
+      font-weight: 700;
+    }
+
+    .modal-price {
+      font-size: 2.5rem;
+      color: #ffcd27;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .menu-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header h1 {
+        font-size: 2rem;
+      }
+
+      .tab-button {
+        padding: 0.8rem 1.5rem;
+        font-size: 0.9rem;
+      }
+
+      .modal-content {
+        padding: 2rem;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container">
+   <header class="header">
+    <h1 id="menu-title">Nuestro Menú</h1>
+    <p id="menu-subtitle">Descubre nuestros deliciosos platillos</p>
+   </header>
+   <div class="tabs"><button class="tab-button active" data-section="hamburguesas">🍔 Hamburguesas</button> <button class="tab-button" data-section="jochos">🌭 Jochos</button> <button class="tab-button" data-section="papas">🍟 Papas</button> <button class="tab-button" data-section="refrescos">🥤 Refrescos</button> <button class="tab-button" data-section="combos">🎉 Combos</button>
+   </div>
+   <div id="hamburguesas" class="menu-section active">
+    <div class="menu-grid">
+     <div class="menu-item" data-item="hamburguesa-clasica"><img class="item-icon" src="imagen.png" alt="Hamburguesa Clásica" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+      <div class="item-name">
+       Clásica
+      </div>
+      <div class="item-price">
+       $55
+      </div>
+     </div>
+     <div class="menu-item" data-item="hamburguesa-preparada"><img class="item-icon" src="imagen.png" alt="Hamburguesa Preparada" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+      <div class="item-name">
+       Preparada
+      </div>
+      <div class="item-price">
+       $70
+      </div>
+     </div>
+    </div>
+    <div class="menu-grid">
+     <div class="menu-item" data-item="hamburguesa-hawaiana"><img class="item-icon" src="imagen.png" alt="Hamburguesa Hawaiana" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+      <div class="item-name">
+       Hawaiana
+      </div>
+      <div class="item-price">
+       $78
+      </div>
+     </div>
+     <div class="menu-item" data-item="hamburguesa-chistorra"><img class="item-icon" src="imagen.png" alt="Hamburguesa Chistorra" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+      <div class="item-name">
+       Chistorra
+      </div>
+      <div class="item-price">
+       $95
+      </div>
+     </div>
+    </div>
+   </div>
+   <div id="jochos" class="menu-section">
+    <div class="menu-grid">
+     <div class="menu-item" data-item="jocho-sencillo"><img class="item-icon" src="imagen.png" alt="Jocho Sencillo" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+      <div class="item-name">
+       Sencillo
+      </div>
+      <div class="item-price">
+       $25
+      </div>
+     </div>
+     <div class="menu-item" data-item="jocho-preparado"><img class="item-icon" src="imagen.png" alt="Jocho Preparado" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+      <div class="item-name">
+       Preparado
+      </div>
+      <div class="item-price">
+       $35
+      </div>
+     </div>
+    </div>
+   </div>
+   <div id="papas" class="menu-section">
+    <div class="menu-grid">
+     <div class="menu-item" data-item="papas-francesas"><img class="item-icon" src="imagen.png" alt="Papas Francesas" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+      <div class="item-name">
+       Francesas
+      </div>
+      <div class="item-price">
+       $30
+      </div>
+     </div>
+    </div>
+   </div>
+   <div id="refrescos" class="menu-section">
+    <div class="menu-grid">
+     <div class="menu-item" data-item="coca"><img class="item-icon" src="imagen.png" alt="Coca Cola" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+      <div class="item-name">
+       Coca
+      </div>
+      <div class="item-price">
+       $18
+      </div>
+     </div>
+     <div class="menu-item" data-item="pepsi"><img class="item-icon" src="imagen.png" alt="Pepsi" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+      <div class="item-name">
+       Pepsi
+      </div>
+      <div class="item-price">
+       $18
+      </div>
+     </div>
+    </div>
+    <div class="menu-grid">
+     <div class="menu-item" data-item="sidral-mudet"><img class="item-icon" src="imagen.png" alt="Sidral Mudet" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+      <div class="item-name">
+       Sidral Mudet
+      </div>
+      <div class="item-price">
+       $18
+      </div>
+     </div>
+     <div class="menu-item" data-item="fresca"><img class="item-icon" src="imagen.png" alt="Fresca" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+      <div class="item-name">
+       Fresca
+      </div>
+      <div class="item-price">
+       $18
+      </div>
+     </div>
+    </div>
+    <div class="menu-grid">
+     <div class="menu-item" data-item="spri"><img class="item-icon" src="imagen.png" alt="Spri" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+      <div class="item-name">
+       Spri
+      </div>
+      <div class="item-price">
+       $18
+      </div>
+     </div>
+     <div class="menu-item" data-item="mirinda"><img class="item-icon" src="imagen.png" alt="Mirinda" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+      <div class="item-name">
+       Mirinda
+      </div>
+      <div class="item-price">
+       $18
+      </div>
+     </div>
+    </div>
+   </div>
+   <div id="combos" class="menu-section">
+    <div class="menu-grid">
+     <div class="menu-item" data-item="trio"><img class="item-icon" src="imagen.png" alt="Trio" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+      <div class="item-name">
+       Trio
+      </div>
+      <div class="item-price">
+       $110
+      </div>
+     </div>
+     <div class="menu-item" data-item="jochos-pareja"><img class="item-icon" src="imagen.png" alt="Jochos Pareja" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+      <div class="item-name">
+       Jochos Pareja
+      </div>
+      <div class="item-price">
+       $95
+      </div>
+     </div>
+    </div>
+    <div class="menu-grid">
+     <div class="menu-item" data-item="jocho-soltero"><img class="item-icon" src="imagen.png" alt="Jocho Soltero" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+      <div class="item-name">
+       Jocho Soltero
+      </div>
+      <div class="item-price">
+       $65
+      </div>
+     </div>
+     <div class="menu-item" data-item="chistorex"><img class="item-icon" src="imagen.png" alt="Chistorex" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+      <div class="item-name">
+       Chistorex
+      </div>
+      <div class="item-price">
+       $120
+      </div>
+     </div>
+    </div>
+    <div class="menu-grid">
+     <div class="menu-item" data-item="rexty-box"><img class="item-icon" src="imagen.png" alt="Rexty Box" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+      <div class="item-name">
+       Rexty Box
+      </div>
+      <div class="item-price">
+       $120
+      </div>
+     </div>
+     <div class="menu-item" data-item="rexty-box-2"><img class="item-icon" src="imagen.png" alt="Rexty Box 2" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+      <div class="item-name">
+       Rexty Box 2
+      </div>
+      <div class="item-price">
+       $100
+      </div>
+     </div>
+    </div>
+    <div class="menu-grid">
+     <div class="menu-item" data-item="rexty-box-3"><img class="item-icon" src="imagen.png" alt="Rexty Box 3" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+      <div class="item-name">
+       Rexty Box 3
+      </div>
+      <div class="item-price">
+       $120
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div id="modal" class="modal">
+   <div class="modal-content"><button class="close-button" id="close-modal">×</button>
+    <div class="modal-icon" id="modal-icon"></div>
+    <h2 class="modal-title" id="modal-title"></h2>
+    <p class="modal-description" id="modal-description"></p>
+    <div class="modal-details">
+     <div class="detail-row"><span class="detail-label">Tamaño:</span> <span class="detail-value" id="modal-size"></span>
+     </div>
+     <div class="detail-row"><span class="detail-label">Tiempo de preparación:</span> <span class="detail-value" id="modal-time"></span>
+     </div>
+    </div>
+    <div class="modal-price" id="modal-price"></div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      menu_title: "Nuestro Menú",
+      menu_subtitle: "Descubre nuestros deliciosos platillos",
+      primary_color: "#ff6b6b",
+      background_color: "#667eea",
+      surface_color: "#ffffff",
+      text_color: "#333333",
+      secondary_action_color: "#764ba2"
+    };
+
+    const menuData = {
+      'hamburguesa-clasica': {
+        icon: 'imagen.png',
+        name: 'Hamburguesa Clásica',
+        description: 'Jugosa carne de res, lechuga fresca, tomate, cebolla y nuestra salsa especial.',
+        price: '$55',
+        size: 'Regular',
+        time: '8-10 min',
+        calories: '520 kcal'
+      },
+      'hamburguesa-preparada': {
+        icon: 'imagen.png',
+        name: 'Hamburguesa Preparada',
+        description: 'Carne de res con queso, tocino, lechuga, tomate y salsas especiales.',
+        price: '$70',
+        size: 'Regular',
+        time: '10-12 min',
+        calories: '650 kcal'
+      },
+      'hamburguesa-hawaiana': {
+        icon: 'imagen.png',
+        name: 'Hamburguesa Hawaiana',
+        description: 'Carne de res con piña asada, jamón, queso y salsa teriyaki.',
+        price: '$78',
+        size: 'Regular',
+        time: '12-14 min',
+        calories: '680 kcal'
+      },
+      'hamburguesa-chistorra': {
+        icon: 'imagen.png',
+        name: 'Hamburguesa Chistorra',
+        description: 'Carne de res con chistorra española, queso manchego y pimientos.',
+        price: '$95',
+        size: 'Grande',
+        time: '15-18 min',
+        calories: '780 kcal'
+      },
+      'jocho-sencillo': {
+        icon: 'imagen.png',
+        name: 'Jocho Sencillo',
+        description: 'Salchicha de res en pan suave con mostaza y ketchup.',
+        price: '$25',
+        size: 'Regular',
+        time: '3-5 min',
+        calories: '280 kcal'
+      },
+      'jocho-preparado': {
+        icon: 'imagen.png',
+        name: 'Jocho Preparado',
+        description: 'Salchicha con queso derretido, tocino y salsas especiales.',
+        price: '$35',
+        size: 'Regular',
+        time: '5-7 min',
+        calories: '380 kcal'
+      },
+      'papas-francesas': {
+        icon: 'imagen.png',
+        name: 'Papas Francesas',
+        description: 'Papas fritas doradas y crujientes, sazonadas con sal de mar.',
+        price: '$30',
+        size: 'Regular',
+        time: '5-7 min',
+        calories: '320 kcal'
+      },
+      'coca': {
+        icon: 'imagen.png',
+        name: 'Coca Cola',
+        description: 'Refrescante bebida de cola clásica, fría y burbujeante.',
+        price: '$18',
+        size: '355ml',
+        time: 'Inmediato',
+        calories: '140 kcal'
+      },
+      'pepsi': {
+        icon: 'imagen.png',
+        name: 'Pepsi',
+        description: 'Bebida de cola refrescante con sabor único y distintivo.',
+        price: '$18',
+        size: '355ml',
+        time: 'Inmediato',
+        calories: '150 kcal'
+      },
+      'sidral-mudet': {
+        icon: 'imagen.png',
+        name: 'Sidral Mudet',
+        description: 'Refresco de manzana con sabor tradicional mexicano.',
+        price: '$18',
+        size: '355ml',
+        time: 'Inmediato',
+        calories: '160 kcal'
+      },
+      'fresca': {
+        icon: 'imagen.png',
+        name: 'Fresca',
+        description: 'Refresco de toronja refrescante y sin calorías.',
+        price: '$18',
+        size: '355ml',
+        time: 'Inmediato',
+        calories: '0 kcal'
+      },
+      'spri': {
+        icon: 'imagen.png',
+        name: 'Spri',
+        description: 'Bebida refrescante con sabor a limón y lima.',
+        price: '$18',
+        size: '355ml',
+        time: 'Inmediato',
+        calories: '130 kcal'
+      },
+      'mirinda': {
+        icon: 'imagen.png',
+        name: 'Mirinda',
+        description: 'Refresco de naranja con sabor tropical y refrescante.',
+        price: '$18',
+        size: '355ml',
+        time: 'Inmediato',
+        calories: '160 kcal'
+      },
+      'trio': {
+        icon: 'imagen.png',
+        name: 'Trio',
+        description: 'Hamburguesa clásica, papas francesas y refresco de tu elección.',
+        price: '$110',
+        size: '1 persona',
+        time: '10-12 min',
+        calories: '980 kcal'
+      },
+      'jochos-pareja': {
+        icon: 'imagen.png',
+        name: 'Jochos Pareja',
+        description: '2 jochos preparados, papas francesas y 2 refrescos.',
+        price: '$95',
+        size: '2 personas',
+        time: '8-10 min',
+        calories: '1200 kcal'
+      },
+      'jocho-soltero': {
+        icon: 'imagen.png',
+        name: 'Jocho Soltero',
+        description: 'Jocho preparado, papas francesas y refresco.',
+        price: '$65',
+        size: '1 persona',
+        time: '7-9 min',
+        calories: '730 kcal'
+      },
+      'chistorex': {
+        icon: 'imagen.png',
+        name: 'Chistorex',
+        description: 'Hamburguesa chistorra, papas francesas y refresco premium.',
+        price: '$120',
+        size: '1 persona',
+        time: '15-18 min'
+        
+      },
+      'rexty-box': {
+        icon: 'imagen.png',
+        name: 'Rexty Box',
+        description: 'Hamburguesa preparada, jocho sencillo, papas y refresco.',
+        price: '$120',
+        size: '1 persona',
+        time: '12-15 min',
+        calories: '1250 kcal'
+      },
+      'rexty-box-2': {
+        icon: 'imagen.png',
+        name: 'Rexty Box 2',
+        description: '2 hamburguesas clásicas, papas grandes y 2 refrescos.',
+        price: '$100',
+        size: '2 personas',
+        time: '15-18 min',
+        calories: '1680 kcal'
+      },
+      'rexty-box-3': {
+        icon: 'imagen.png',
+        name: 'Rexty Box 3',
+        description: 'Hamburguesa hawaiana, jocho preparado, papas y refresco.',
+        price: '$120',
+        size: '1 persona',
+        time: '15-18 min',
+        calories: '1380 kcal'
+      }
+    };
+
+    async function onConfigChange(config) {
+      const menuTitle = config.menu_title || defaultConfig.menu_title;
+      const menuSubtitle = config.menu_subtitle || defaultConfig.menu_subtitle;
+      const primaryColor = config.primary_color || defaultConfig.primary_color;
+      const backgroundColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const secondaryActionColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+
+      document.getElementById('menu-title').textContent = menuTitle;
+      document.getElementById('menu-subtitle').textContent = menuSubtitle;
+
+      document.body.style.background = `linear-gradient(135deg, ${backgroundColor} 0%, ${secondaryActionColor} 100%)`;
+
+      const tabButtons = document.querySelectorAll('.tab-button');
+      tabButtons.forEach(button => {
+        button.style.background = surfaceColor;
+        button.style.color = textColor;
+        if (button.classList.contains('active')) {
+          button.style.background = primaryColor;
+          button.style.color = surfaceColor;
+        }
+      });
+
+      const menuItems = document.querySelectorAll('.menu-item');
+      menuItems.forEach(item => {
+        item.style.background = surfaceColor;
+        const itemName = item.querySelector('.item-name');
+        const itemPrice = item.querySelector('.item-price');
+        if (itemName) itemName.style.color = textColor;
+        if (itemPrice) itemPrice.style.color = primaryColor;
+      });
+
+      const modalContent = document.querySelector('.modal-content');
+      if (modalContent) {
+        modalContent.style.background = surfaceColor;
+      }
+
+      const modalTitle = document.getElementById('modal-title');
+      if (modalTitle) modalTitle.style.color = textColor;
+
+      const modalPrice = document.getElementById('modal-price');
+      if (modalPrice) modalPrice.style.color = primaryColor;
+
+      const closeButton = document.getElementById('close-modal');
+      if (closeButton) closeButton.style.background = primaryColor;
+
+      const detailValues = document.querySelectorAll('.detail-value');
+      detailValues.forEach(value => {
+        value.style.color = textColor;
+      });
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig: defaultConfig,
+        onConfigChange: onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                config.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_color || defaultConfig.primary_color,
+              set: (value) => {
+                config.primary_color = value;
+                window.elementSdk.setConfig({ primary_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["menu_title", config.menu_title || defaultConfig.menu_title],
+          ["menu_subtitle", config.menu_subtitle || defaultConfig.menu_subtitle]
+        ])
+      });
+    }
+
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const menuSections = document.querySelectorAll('.menu-section');
+    const modal = document.getElementById('modal');
+    const closeModalBtn = document.getElementById('close-modal');
+
+    tabButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const section = button.dataset.section;
+        
+        tabButtons.forEach(btn => btn.classList.remove('active'));
+        button.classList.add('active');
+        
+        menuSections.forEach(sec => sec.classList.remove('active'));
+        document.getElementById(section).classList.add('active');
+
+        if (window.elementSdk && window.elementSdk.config) {
+          const primaryColor = window.elementSdk.config.primary_color || defaultConfig.primary_color;
+          const surfaceColor = window.elementSdk.config.surface_color || defaultConfig.surface_color;
+          const textColor = window.elementSdk.config.text_color || defaultConfig.text_color;
+          
+          tabButtons.forEach(btn => {
+            btn.style.background = surfaceColor;
+            btn.style.color = textColor;
+          });
+          button.style.background = primaryColor;
+          button.style.color = surfaceColor;
+        }
+      });
+    });
+
+    const menuItems = document.querySelectorAll('.menu-item');
+    menuItems.forEach(item => {
+      item.addEventListener('click', () => {
+        const itemId = item.dataset.item;
+        const data = menuData[itemId];
+        
+        if (data) {
+          const modalIcon = document.getElementById('modal-icon');
+          modalIcon.innerHTML = `<img src="${data.icon}" alt="${data.name}" style="width: 100px; height: 100px; border-radius: 15px; object-fit: cover; box-shadow: 0 4px 12px rgba(0,0,0,0.2);" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">`;
+          document.getElementById('modal-title').textContent = data.name;
+          document.getElementById('modal-description').textContent = data.description;
+          document.getElementById('modal-size').textContent = data.size;
+          document.getElementById('modal-time').textContent = data.time;
+          document.getElementById('modal-price').textContent = data.price;
+          
+          modal.classList.add('active');
+        }
+      });
+    });
+
+    closeModalBtn.addEventListener('click', () => {
+      modal.classList.remove('active');
+    });
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.remove('active');
+      }
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99a1ac25a2eae3b6',t:'MTc2MjQwMTUwNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REX-TY BURGER</title>
+    <link rel="stylesheet" href="estilosG.css">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+</head><style>
+
+      /* Imagen del logo principal del header */
+        @media (max-width: 768px) {
+            .logo-img {
+                height: 70px; /* Ajuste que ya tenías */
+            }
+        }
+
+        card {
+            width: 80%;
+            height: auto;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+</style>
+    <header>
+<br>
+        <h6>
+            <img src="RecursosGraficos/logoSF.png" alt="REX-TY BURGUER" class="logo-img">
+       </h6>
+        <nav>
+            <button class="menu-toggle" aria-label="Abrir menú">☰</button>
+            <ul class="menu">
+                <li><a href="INDEX.HTML">Inicio</a></li>
+                <li><a href="PROMOCIONES.html">Promociones</a></li>
+                <li><a href="CLIENTE.html">Clientes</a></li>
+                <li><a href="menuHACERPEDIDO.html">Hacer pedido</a></li>
+                <li><a href="CUENTAUSUARIO.HTML">Mi Cuenta</a></li>
+
+            </ul>
+        </nav>
+        <br>
+        <br>
+    </header>
+   
+    <script>
+        // === SCRIPT DEL MENÚ MÓVIL ===
+        const toggle = document.querySelector('.menu-toggle');
+        const menu = document.querySelector('.menu');
+        toggle.addEventListener('click', () => {
+            menu.classList.toggle('visible');
+        });
+    </script>
+    <script>
+        const iframe = document.querySelector('.frame-principal');
+
+        function resizeIframe(){
+            try {
+            const doc = iframe.contentDocument || iframe.contentWindow.document;
+            const height = Math.max(
+                doc.documentElement.scrollHeight,
+                doc.body.scrollHeight
+            );
+            iframe.style.height = height + 'px';
+            } catch (e) {
+            // Si es cross-origin no se puede acceder; deja una altura por defecto
+            iframe.style.height = '100vh';
+            }
+        }
+
+        iframe.addEventListener('load', resizeIframe);
+        window.addEventListener('resize', resizeIframe);
+        // Opcional: reajusta periódicamente si el contenido cambia dinámicamente
+        const intervalId = setInterval(resizeIframe, 500);
+        // Si quieres parar el intervalo en algún momento: clearInterval(intervalId);
+    </script>
+
+</head>
+
+<body>
+<br>
+<br>
+    <center>
+    <section class="card" id="usuario"> 
+<div id="contenedor-datos">
+    <h2>Mi Cuenta</h2>
+    
+    <p><strong>Correo Electrónico:</strong> <span style="color: rgb(0, 0, 0);" id="user-email">Cargando...</span></p>
+    <p><strong>UID de Usuario:</strong> <span style="color: rgb(0, 0, 0);" id="user-uid">Cargando...</span></p>
+    
+    <p><strong>Nombre Completo:</strong> <span style="color: rgb(0, 0, 0);" id="user-name">Cargando...</span></p>
+    <p><strong>Teléfono:</strong> <span  style="color: rgb(0, 0, 0);"id="user-phone">Cargando...</span></p>
+    
+    <br>
+    
+    
+    <button id="cerrar-sesion-btn" >Cerrar Sesión</button>
+    <br>
+    <br>
+    <button id="borrar-cuenta-btn" style="background-color: red; ">Borrar Cuenta Permanentemente</button>
+    <p id="mensaje-cuenta" style="margin-top: 10px;"></p>
+</div>
+ </section></center><br><br>
+</body>
+
+    <footer>
+        <p>&copy; 2025 REX-TY BURGUER. Todos los derechos reservados.</p>
+    </footer>
+
+
+
+
+
+<script type="module">
+    // ⭐ 1. AGREGAR IMPORTS DE FIRESTORE (db, doc, getDoc) ⭐
+    import { auth, db } from "./firebase.js"; // Importa 'db'
+    import { onAuthStateChanged, signOut, deleteUser } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js"; 
+    
+    // --- Elementos del DOM ---
+    const userEmailSpan = document.getElementById('user-email');
+    const userUidSpan = document.getElementById('user-uid');
+    const logoutBtn = document.getElementById('cerrar-sesion-btn');
+    const deleteBtn = document.getElementById('borrar-cuenta-btn');
+    const mensajeP = document.getElementById('mensaje-cuenta');
+    
+    // --- Elementos del DOM donde se mostrarán los datos adicionales ---
+    const userNameSpan = document.getElementById('user-name'); 
+    const userPhoneSpan = document.getElementById('user-phone'); 
+
+    // Función que lee los datos de Firestore
+    async function cargarDatosUsuario(uid) {
+        try {
+            // 1. Crea la referencia al documento en la colección 'usuarios'
+            const docRef = doc(db, "usuarios", uid);
+            
+            // 2. Lee el documento
+            const docSnap = await getDoc(docRef);
+
+            if (docSnap.exists()) {
+                // 3. El documento existe: Extrae y muestra los datos
+                const data = docSnap.data();
+                
+                // Muestra los datos adicionales
+                userNameSpan.textContent = data.nombre || 'Nombre no disponible';
+                userPhoneSpan.textContent = data.telefono || 'Teléfono no disponible';
+                
+            } else {
+                userNameSpan.textContent = 'Datos incompletos (No se encontró el documento)';
+                userPhoneSpan.textContent = 'Datos incompletos';
+                console.warn("No se encontró el documento del usuario en Firestore.");
+            }
+        } catch (error) {
+            console.error("Error al cargar datos de Firestore:", error);
+            // Si hay un error de conexión o reglas de seguridad
+            userNameSpan.textContent = 'Error al cargar datos. Revisa las Reglas de Seguridad.'; 
+            userPhoneSpan.textContent = 'Error al cargar';
+        }
+    }
+
+    // --- A. Mostrar Datos y Proteger Ruta ---
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            // Usuario autenticado: Muestra datos de Auth
+            userEmailSpan.textContent = user.email || 'No disponible';
+            userUidSpan.textContent = user.uid;
+
+            // ⭐ 2. LLAMADA A LA FUNCIÓN DE CARGA DE DATOS ⭐
+            cargarDatosUsuario(user.uid); 
+            
+        } else {
+            // No autenticado: Redirige
+            window.location.href = "index.html";
+        }
+    });
+
+    deleteBtn.addEventListener('click', async () => {
+    const user = auth.currentUser;
+    
+    if (!user) {
+        mensajeP.textContent = "❌ No hay usuario para borrar.";
+        return;
+    }
+
+    if (!confirm("⚠️ ¿Estás seguro/a de que quieres borrar tu cuenta permanentemente? ESTA ACCIÓN ES IRREVERSIBLE.")) {
+        return; // El usuario canceló
+    }
+    
+    try {
+        // Tentar la eliminación directamente
+        await deleteUser(user); 
+        
+        // Si el borrado fue exitoso
+        mensajeP.textContent = "✅ Cuenta borrada con éxito. Redirigiendo...";
+        // Nota: Asegúrate de agregar aquí la lógica para borrar el documento de Firestore si es necesario.
+
+    } catch (error) {
+        console.error("Error al borrar cuenta:", error);
+        
+        // ⭐ MANEJO DE ERROR DE REAUTENTICACIÓN ⭐
+        if (error.code === 'auth/requires-recent-login') {
+            
+            // 1. Informar al usuario
+            mensajeP.style.color = "orange";
+            mensajeP.textContent = "⚠️ Por seguridad, debes ingresar tu contraseña para confirmar el borrado.";
+
+            // 2. Pedir la contraseña actual (puedes usar un prompt sencillo)
+            const password = prompt("Ingresa tu contraseña actual:");
+            if (!password) {
+                mensajeP.textContent = "❌ Borrado cancelado.";
+                return;
+            }
+
+            // 3. Crear credencial de reautenticación
+            const credential = EmailAuthProvider.credential(user.email, password);
+            
+            try {
+                // 4. Reautenticar al usuario
+                await reauthenticateWithCredential(user, credential);
+
+                // 5. Intentar borrar la cuenta nuevamente
+                await deleteUser(user);
+                
+                mensajeP.style.color = "green";
+                mensajeP.textContent = "✅ Cuenta borrada con éxito después de reautenticación. Redirigiendo...";
+
+                // BORRAR DE FIRESTORE AQUÍ (si aplica)
+                // await deleteDoc(doc(db, "usuarios", user.uid)); 
+                
+            } catch (reauthError) {
+                // Error si la contraseña es incorrecta o hay otro problema de reautenticación
+                mensajeP.style.color = "red";
+                mensajeP.textContent = "❌ Reautenticación fallida. Contraseña incorrecta o error: " + reauthError.message;
+            }
+            
+        } else {
+            // Manejar otros errores
+            mensajeP.style.color = "red";
+            mensajeP.textContent = `❌ Error al borrar: ${error.message}`;
+        }
+    }
+});
+
+// Asegúrate de que este elemento se encuentra
+const cerrarAEB = document.getElementById('cerrar-sesion-btn');
+
+// --- B. Cerrar Sesión ---
+logoutBtn.addEventListener('click', async () => {
+    try {
+        // La función de Firebase que cierra la sesión
+        await signOut(auth); 
+        
+        // El 'onAuthStateChanged' que tienes arriba detectará el cambio
+        // y redirigirá automáticamente a 'login.html'.
+        
+        mensajeP.textContent = "✅ Sesión cerrada con éxito. Redirigiendo...";
+    } catch (error) {
+        console.error("Error al cerrar sesión:", error);
+        mensajeP.textContent = "❌ Error al cerrar sesión.";
+    }
+});
+</script>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REX-TY BURGER</title>
+    <link rel="stylesheet" href="estilosG.css">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="animacion_carga.css">
+    <script src="stop_carga.js"></script>
+</head>
+
+<!--esto hace que el usuario deba iniciar secion para ver el contenido de la pagina*/|-->
+<script type="module">
+    import { auth } from "./firebase.js"; // Asegúrate de importar 'auth'
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    
+    // Escucha el estado de autenticación de Firebase
+    onAuthStateChanged(auth, (user) => {
+        // Verifica si el objeto 'user' está vacío (null)
+        if (!user) {
+            // ⭐ ACCIÓN CLAVE: Si no hay usuario, redirige a la página de Login ⭐
+            window.location.href = "registro.html";
+            
+        } else {
+            // El usuario SÍ está autenticado. Puedes mostrar el contenido
+            // y, opcionalmente, obtener datos del usuario, como su nombre:
+            console.log("Usuario autenticado:", user.email);
+            // Puedes usar el UID (user.uid) para buscar sus datos en Firestore
+        }
+    });
+</script>
+
+<style>
+
+    
+
+      /* Imagen del logo principal del header */
+        @media (max-width: 768px) {
+            .logo-img {
+                height: 70px; /* Ajuste que ya tenías */
+            }
+        }
+
+        button
+        {
+      background-color:#12321b;
+      color:white;
+      border:none;
+      padding:10px 20px;
+      border-radius:15px;
+      cursor:pointer;
+      font-family: MiFuente1, sans-serif;
+      font-size:clamp(13px,2.2vw,15px);
+      box-shadow:0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+</style>
+    <header>
+<br>
+        <h6>
+            <img src="RecursosGraficos/logoSF.png" alt="REX-TY BURGUER" class="logo-img">
+       </h6>
+        <nav>
+            <button class="menu-toggle" aria-label="Abrir menú">☰</button>
+            <ul class="menu">
+                <li><a href="INDEX.HTML">Inicio</a></li>
+                <li><a href="PROMOCIONES.html">Promociones</a></li>
+                <li><a href="menuHACERPEDIDO.html">Hacer Pedido</a></li>
+
+              <!-- <li><a href="MISPEDIDOS.HTML">Mis Pedidos</a></li>  pagina no terminada --> 
+                <li><a href="CUENTAUSUARIO.html">Mi Cuenta</a></li>
+
+            </ul>
+        </nav>
+        <br>
+        <br>
+    </header>
+   
+    <script>
+        // === SCRIPT DEL MENÚ MÓVIL ===
+        const toggle = document.querySelector('.menu-toggle');
+        const menu = document.querySelector('.menu');
+        toggle.addEventListener('click', () => {
+            menu.classList.toggle('visible');
+        });
+    </script>
+    <script>
+        const iframe = document.querySelector('.frame-principal');
+
+        function resizeIframe(){
+            try {
+            const doc = iframe.contentDocument || iframe.contentWindow.document;
+            const height = Math.max(
+                doc.documentElement.scrollHeight,
+                doc.body.scrollHeight
+            );
+            iframe.style.height = height + 'px';
+            } catch (e) {
+            // Si es cross-origin no se puede acceder; deja una altura por defecto
+            iframe.style.height = '100vh';
+            }
+        }
+
+        iframe.addEventListener('load', resizeIframe);
+        window.addEventListener('resize', resizeIframe);
+        // Opcional: reajusta periódicamente si el contenido cambia dinámicamente
+        const intervalId = setInterval(resizeIframe, 500);
+        // Si quieres parar el intervalo en algún momento: clearInterval(intervalId);
+    </script>
+
+</head>
+
+<body>
+
+   <div id="loader" class="loader">
+    <div class="anim-container">
+        <img src="RecursosGraficos/BURGER.PNG" class="burger bounce" alt="burger 1">
+        <img src="RecursosGraficos/BURGER.PNG" class="burger bounce2" alt="burger 2">
+        <img src="RecursosGraficos/BURGER.PNG" class="burger bounce3" alt="burger 3">
+    </div>
+
+    <p class="loader-text">Preparando tu pedido...</p>
+</div>
+
+
+     <style>
+
+      .card {
+      width:min(95%,100%);
+       height:100%;
+      max-width:1500px;
+      background:#ffffff;
+      border-radius:12px;
+      padding:1px;
+      box-shadow:0 10px 20px rgba(0, 0, 0, 0.692);
+      text-align:center;
+    }
+    </style>
+
+
+    <center>
+    <main>
+        <br>
+        <br>
+        <section class="card" id="bienbenidos">
+            <br>
+            <h2>¡Bienvenido a Rex-Ty Burger!</h2>
+            <p>El lugar donde las hamburguesas rugen de sabor. Explora nuestras promos, haz tu pedido y disfruta como un verdadero dinosaurio hambriento.</p>
+         <br>
+         <br>
+            
+    </section>
+    </main>
+    </center>
+
+    <br>
+   
+
+    <center>
+    <main>
+        <br>
+        <section class="card" id="hacerpedidotutorial">
+            <br>
+            <h2>HACER UN PEDIDO</h2>
+
+            <p>Ordena en linea y recoge en nuestra  <a 
+        href="INDEX.HTML#ubicacion" 
+        target="_blank" 
+        class="enlace-pedido"
+    >sucursal</a>.</p>
+    <br>
+
+            <img style="width: 30%; height: auto; border-radius: 10%;" src="clientepromocional.png" alt="Descripción de la imagen">
+           
+            
+
+       <br>
+       <br>
+  <button id="Hacerunp">Comprar</button>
+<br><br>
+  <script>
+    document.getElementById('Hacerunp').addEventListener('click', function() {
+        window.location.href = 'MenuHACERPEDIDO.html';
+    });
+  </script>
+
+
+    </section>
+    </main>
+    </center>
+    <BR>
+    <BR></BR></BR>
+</body>
+
+    <footer>
+        <p>&copy; 2025 REX-TY BURGUER. Todos los derechos reservados.</p>
+    </footer>
+
+
+    
+</html>

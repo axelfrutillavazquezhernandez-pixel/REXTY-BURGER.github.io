@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REX-TY BURGER</title>
+    <link rel="stylesheet" href="estilosG.css">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+</head><style>
+
+      /* Imagen del logo principal del header */
+        @media (max-width: 768px) {
+            .logo-img {
+                height: 70px; /* Ajuste que ya tenías */
+            }
+        }
+
+        card {
+            width: 80%;
+            height: auto;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+</style>
+    <header>
+<br>
+        <h6>
+            <img src="RecursosGraficos/logoSF.png" alt="REX-TY BURGUER" class="logo-img">
+       </h6>
+        <nav>
+            <button class="menu-toggle" aria-label="Abrir menú">☰</button>
+            <ul class="menu">
+                <li><a href="INDEX.HTML">Inicio</a></li>
+                <li><a href="PROMOCIONES.html">Promociones</a></li>
+                <li><a href="CLIENTE.html">Clientes</a></li>
+                <li><a href="menuHACERPEDIDO.html">Hacer pedido</a></li>
+
+            </ul>
+        </nav>
+        <br>
+        <br>
+    </header>
+   
+    <script>
+        // === SCRIPT DEL MENÚ MÓVIL ===
+        const toggle = document.querySelector('.menu-toggle');
+        const menu = document.querySelector('.menu');
+        toggle.addEventListener('click', () => {
+            menu.classList.toggle('visible');
+        });
+    </script>
+    <script>
+        const iframe = document.querySelector('.frame-principal');
+
+        function resizeIframe(){
+            try {
+            const doc = iframe.contentDocument || iframe.contentWindow.document;
+            const height = Math.max(
+                doc.documentElement.scrollHeight,
+                doc.body.scrollHeight
+            );
+            iframe.style.height = height + 'px';
+            } catch (e) {
+            // Si es cross-origin no se puede acceder; deja una altura por defecto
+            iframe.style.height = '100vh';
+            }
+        }
+
+        iframe.addEventListener('load', resizeIframe);
+        window.addEventListener('resize', resizeIframe);
+        // Opcional: reajusta periódicamente si el contenido cambia dinámicamente
+        const intervalId = setInterval(resizeIframe, 500);
+        // Si quieres parar el intervalo en algún momento: clearInterval(intervalId);
+    </script>
+
+</head>
+
+<body>
+<br>
+<br>
+    <center>
+        <section class="card" id="usuario"> 
+            <div id="contenedor-datos">
+                <h2>Hola, <span style="color: #134d0c;" id="user-name">Cargando...</span></h2>
+                
+                <br>
+            </div>
+        </section>
+    </center>
+<br><br>
+</body>
+
+<script type="module">
+    import { auth, db } from "./firebase.js"; 
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js"; 
+    
+    // --- Elementos del DOM ---
+    // Eliminamos las referencias a userEmailSpan y userUidSpan
+    const userNameSpan = document.getElementById('user-name'); 
+
+    // Función que lee los datos de Firestore
+    async function cargarDatosUsuario(uid) {
+        try {
+            const docRef = doc(db, "usuarios", uid);
+            const docSnap = await getDoc(docRef);
+
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                
+                // Muestra solo el nombre
+                userNameSpan.textContent = data.nombre || 'Nombre no disponible';
+                const nombre = data.nombre || 'Usuario';
+                console.log("Datos del usuario cargados para:", nombre);
+                
+            } 
+        } catch (error) {
+            console.error("Error al cargar datos:", error);
+            userNameSpan.textContent = 'Error al cargar datos';
+        }
+    }
+
+    // --- A. Mostrar Datos y Proteger Ruta ---
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            cargarDatosUsuario(user.uid); 
+            
+        
+        }
+    });
+</script>

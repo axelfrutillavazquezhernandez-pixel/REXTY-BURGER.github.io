@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="es">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hacer Pedido</title>
+  <link rel="stylesheet" href="menuS.css">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <script src="/_sdk/element_sdk.js"></script>
+
+
+<!--esto hace que el usuario deba iniciar secion para ver el contenido de la pagina*/|-->
+<script type="module">
+    import { auth } from "./firebase.js"; // Asegúrate de importar 'auth'
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    
+    // Escucha el estado de autenticación de Firebase
+    onAuthStateChanged(auth, (user) => {
+        // Verifica si el objeto 'user' está vacío (null)
+        if (!user) {
+            // ⭐ ACCIÓN CLAVE: Si no hay usuario, redirige a la página de Login ⭐
+            window.location.href = "registro.html";
+            
+        } else {
+            // El usuario SÍ está autenticado. Puedes mostrar el contenido
+            // y, opcionalmente, obtener datos del usuario, como su nombre:
+            console.log("Usuario autenticado:", user.email);
+            // Puedes usar el UID (user.uid) para buscar sus datos en Firestore
+        }
+    });
+</script>
+
+  
+  <style>@view-transition { navigation: auto; }</style>
+  
+ </head>
+ <body>
+  <div class="container">
+   <header class="header">
+    <h1 id="menu-title">Nuestro Menú - Pedido</h1>
+    <p id="menu-subtitle">Realiza un pedido para concentirte</p>
+   </header>
+   <div class="tabs" id="tabs-container">
+    </div>
+
+   <div id="hamburguesas" class="menu-section active">
+    </div>
+   <div id="jochos" class="menu-section">
+    </div>
+   <div id="papas" class="menu-section">
+    </div>
+   <div id="refrescos" class="menu-section">
+    </div>
+   <div id="combos" class="menu-section">
+    </div>
+  </div>
+  <div id="modal" class="modal">
+   <div class="modal-content">
+    <button class="close-button" id="close-modal">×</button>
+    <div class="modal-icon" id="modal-icon"></div>
+    <h2 class="modal-title" id="modal-title"></h2>
+    <p class="modal-description" id="modal-description"></p>
+    <div class="modal-details">
+     <div class="detail-row"><span class="detail-label">Tamaño:</span> <span class="detail-value" id="modal-size"></span>
+     </div>
+     <div class="detail-row"><span class="detail-label">Tiempo de preparación:</span> <span class="detail-value" id="modal-time"></span>
+     </div>
+    </div>
+    <div class="modal-price" id="modal-price"></div>
+
+    <!-- Nuevo: selector de cantidad y boton añadir -->
+    <div class="modal-add" style="margin-top:12px;display:flex;gap:10px;align-items:center;justify-content:center;">
+      <label for="modal-qty" style="font-weight:600;">Cantidad:</label>
+      <input id="modal-qty" type="number" min="1" value="1" style="width:72px;padding:6px;border-radius:6px;border:1px solid #ccc;text-align:center;">
+      <button id="modal-add-button" style="background:#2b7a33; color:#fff;padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:700;">AÑADIR</button>
+    </div>
+
+   </div>
+  </div>
+  <script>
+
+    // BASE DE DATOS CENTRAL 
+    // Se puede agregar o eliminar platillos
+    
+    const menuData = {
+      // Clave de la sección: 
+      hamburguesas: {
+        icon: '🍔',
+        name: 'Hamburguesas',
+        items: [
+          {
+            id: 'hamburguesa-clasica',
+            name: 'Clásica',
+            description: 'poner descripcion',
+            price: '$55',
+            size: 'Regular',
+            time: '8-10 min',
+            calories: '520 kcal',
+            image: 'imagenesProductos/H_CLASICA.png'
+          },
+          {
+            id: 'hamburguesa-preparada',
+            name: 'Preparada',
+            description: 'poner descripcion',
+            price: '$70',
+            size: 'Regular',
+            time: '10-12 min',
+            calories: '650 kcal',
+            image: 'ImagenesProductos/H_PREPARADA.png'
+          },
+          {
+            id: 'hamburguesa-hawaiana',
+            name: 'Hawaiana',
+            description: 'poner descripcion',
+            price: '$78',
+            size: 'Regular',
+            time: '12-14 min',
+            calories: '680 kcal',
+            image: 'ImagenesProductos/H_HAWAIANA.png'
+          },
+          {
+            id: 'hamburguesa-chistorra',
+            name: 'Chistorra',
+            description: 'poner descripcion',
+            price: '$95',
+            size: 'Grande',
+            time: '15-18 min',
+            calories: '780 kcal',
+            image: 'ImagenesProductos/H_CHISTORRA.png'
+          }
+        ]
+      },
+      jochos: {
+        icon: '🌭',
+        name: 'Jochos',
+        items: [
+          {
+            id: 'jocho-sencillo',
+            name: 'Sencillo',
+            description: 'poner descripcion',
+            price: '$25',
+            size: 'Regular',
+            time: '3-5 min',
+            calories: '280 kcal',
+            image: 'ImagenesProductos/J_SENCILLO.png'
+          },
+          {
+            id: 'jocho-preparado',
+            name: 'Preparado',
+            description: 'poner descripcion',
+            price: '$35',
+            size: 'Regular',
+            time: '5-7 min',
+            calories: '380 kcal',
+            image: 'ImagenesProductos/J_PREPARADO.png'
+          }
+        ]
+      },
+      papas: {
+        icon: '🍟',
+        name: 'Papas',
+        items: [
+          {
+            id: 'papas-francesas',
+            name: 'Francesas',
+            description: 'poner descripcion',
+            price: '$30',
+            size: 'Regular',
+            time: '5-7 min',
+            calories: '320 kcal',
+            image: 'ImagenesProductos/P_FRANCESAS.png'
+          }
+        ]
+      },
+      refrescos: {
+        icon: '🥤',
+        name: 'Refrescos',
+        items: [
+          {
+            id: 'coca',
+            name: 'Coca-Cola',
+            description: 'poner descripcion',
+            price: '$18',
+            size: '355ml',
+            time: 'Inmediato',
+            calories: '140 kcal',
+            image: 'ImagenesProductos/R_COCA_COLA.png'
+          },
+          {
+            id: 'pepsi',
+            name: 'Pepsi',
+            description: 'poner descripcion',
+            price: '$18',
+            size: '355ml',
+            time: 'Inmediato',
+            calories: '150 kcal',
+            image: 'ImagenesProductos/R_PEPSI.png'
+          },
+          {
+            id: 'sidral-mudet',
+            name: 'Sidral Mudet',
+            description: 'poner descripcion',
+            price: '$18',
+            size: '355ml',
+            time: 'Inmediato',
+            calories: '160 kcal',
+            image: 'ImagenesProductos/R_SIDRAL_MUNDET.png'
+          },
+          {
+            id: 'fresca',
+            name: 'Fresca',
+            description: 'poner descripcion',
+            price: '$18',
+            size: '355ml',
+            time: 'Inmediato',
+            calories: '0 kcal',
+            image: 'ImagenesProductos/R_FRESCA.png'
+          },
+          {
+            id: 'spri',
+            name: 'Spri',
+            description: 'poner descripcion',
+            price: '$18',
+            size: '355ml',
+            time: 'Inmediato',
+            calories: '130 kcal',
+            image: 'ImagenesProductos/R_SPRITE.png'
+          },
+          {
+            id: 'mirinda',
+            name: 'Mirinda',
+            description: 'poner descripcion',
+            price: '$18',
+            size: '355ml',
+            time: 'Inmediato',
+            calories: '160 kcal',
+            image: 'ImagenesProductos/R_MIRINDA.png'
+          }
+        ]
+      },
+      combos: {
+        icon: '🎉',
+        name: 'Combos',
+        items: [
+          {
+            id: 'trio',
+            name: 'Trio',
+            description: 'poner descripcion',
+            price: '$110',
+            size: '1 persona',
+            time: '10-12 min',
+            calories: '980 kcal',
+            image: 'ImagenesProductos/C_TRIO.png'
+          },
+          {
+            id: 'jochos-pareja',
+            name: 'Jochos Pareja',
+            description: 'poner descripcion',
+            price: '$95',
+            size: '2 personas',
+            time: '8-10 min',
+            calories: '1200 kcal',
+            image: 'ImagenesProductos/C_JOCHOS_PAREJA.png'
+          },
+          {
+            id: 'jocho-soltero',
+            name: 'Jocho Soltero',
+            description: 'poner descripcion',
+            price: '$65',
+            size: '1 persona',
+            time: '7-9 min',
+            calories: '730 kcal',
+            image: 'ImagenesProductos/C_JOCHO_SOLTERO.png'
+          },
+          {
+            id: 'chistorex',
+            name: 'Chistorex',
+            description: 'poner descripcion',
+            price: '$120',
+            size: '1 persona',
+            time: '15-18 min',
+            calories: '1130 kcal',
+            image: 'ImagenesProductos/C_CHISTORREX.png'
+          },
+          {
+            id: 'rexty-box',
+            name: 'Rexty Box',
+            description: 'poner descripcion',
+            price: '$120',
+            size: '1 persona',
+            time: '12-15 min',
+            calories: '1250 kcal',
+            image: 'ImagenesProductos/C_REXTY_BOX.png'
+          },
+          {
+            id: 'rexty-box-2',
+            name: 'Rexty Box 2',
+            description: 'poner descripcion',
+            price: '$100',
+            size: '2 personas',
+            time: '15-18 min',
+            calories: '1680 kcal',
+            image: 'ImagenesProductos/C_REXTY_BOX_2.png'
+          },
+          {
+            id: 'rexty-box-3',
+            name: 'Rexty Box 3',
+            description: 'poner descripcion',
+            price: '$120',
+            size: '1 persona',
+            time: '15-18 min',
+            calories: '1380 kcal',
+            image: 'ImagenesProductos/C_REXTY_BOX_3.png'
+          }
+        ]
+      }
+    };
+  
+
+    /*
+     * Crea el HTML de un solo ítem del menú.
+     */
+    function createMenuItemHTML(item) {
+      return `
+        <div class="menu-item" data-item="${item.id}">
+          <img class="item-icon" src="${item.image}" alt="${item.name}" 
+            onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+          <div class="item-name">${item.name}</div>
+          <div class="item-price">${item.price}</div>
+          <button class="item-add" data-item="${item.id}" style="margin-top:8px;padding:6px 10px;border-radius:8px;border:none;background:#ff6b6b;color:#fff;cursor:pointer;font-weight:700;">AÑADIR</button>
+        </div>
+      `;
+    }
+
+    /*
+     * Llena una sección del menú con platillos agrupados en grid de 2.
+     */
+    function populateMenuSection(sectionId, items) {
+      const sectionElement = document.getElementById(sectionId);
+      if (!sectionElement) return;
+
+      let sectionHTML = '';
+      
+      // Agrupa los items en bloques de 2 
+      for (let i = 0; i < items.length; i += 2) {
+        const item1 = items[i];
+        const item2 = items[i + 1];
+
+        let gridContent = createMenuItemHTML(item1);
+        if (item2) {
+          gridContent += createMenuItemHTML(item2);
+        }
+
+        sectionHTML += `<div class="menu-grid">${gridContent}</div>`;
+      }
+
+      sectionElement.innerHTML = sectionHTML;
+    }
+
+    /*
+     * pestañas de navegación
+     */
+    function generateTabs() {
+      const tabsContainer = document.getElementById('tabs-container');
+      tabsContainer.innerHTML = '';
+      
+      let isFirst = true;
+
+      for (const sectionKey in menuData) {
+        if (menuData.hasOwnProperty(sectionKey)) {
+          const section = menuData[sectionKey];
+          const buttonClass = isFirst ? 'tab-button active' : 'tab-button';
+          const button = document.createElement('button');
+          
+          button.className = buttonClass;
+          button.dataset.section = sectionKey;
+          button.innerHTML = `${section.icon} ${section.name}`;
+          
+          tabsContainer.appendChild(button);
+          isFirst = false;
+        }
+      }
+    }
+
+   
+    function initializeMenu() {
+      generateTabs();
+      
+      for (const sectionKey in menuData) {
+        if (menuData.hasOwnProperty(sectionKey)) {
+          populateMenuSection(sectionKey, menuData[sectionKey].items);
+        }
+      }
+      
+      attachEventListeners();
+    }
+    
+    function attachEventListeners() {
+      const modal = document.getElementById('modal');
+      const closeModalBtn = document.getElementById('close-modal');
+
+      // Usar delegación de eventos para botones y items creados dinámicamente
+      document.addEventListener('click', (e) => {
+        // Pestañas (botones .tab-button)
+        const tabBtn = e.target.closest('.tab-button');
+        if (tabBtn) {
+          const section = tabBtn.dataset.section;
+          document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+          tabBtn.classList.add('active');
+          document.querySelectorAll('.menu-section').forEach(sec => sec.classList.remove('active'));
+          const targetSection = document.getElementById(section);
+          if (targetSection) targetSection.classList.add('active');
+          return;
+        }
+
+        //es un boton
+        const addBtn = e.target.closest('.item-add');
+        if (addBtn) {
+          e.preventDefault();
+          const itemId = addBtn.dataset.item;
+          openItemModalById(itemId);
+          return;
+        }
+
+        // Click en todo el contenedor 
+        const itemBox = e.target.closest('.menu-item');
+        if (itemBox) {
+          const itemId = itemBox.dataset.item;
+          openItemModalById(itemId);
+          return;
+        }
+      });
+
+      // Modal: añadir al pedido con el botón del modal
+      const modalAddBtn = document.getElementById('modal-add-button');
+      if (modalAddBtn) {
+        modalAddBtn.addEventListener('click', () => {
+          const title = document.getElementById('modal-title').textContent;
+          const priceText = document.getElementById('modal-price').textContent || '';
+          const qty = parseInt(document.getElementById('modal-qty').value) || 1;
+          const priceNum = parseFloat(priceText.replace(/[^0-9.,]/g,'').replace(',', '.')) || 0;
+          
+          addToPedido({ name: title, price: priceNum, quantity: qty });
+          if (modal) modal.classList.remove('active');
+          alert(`${qty} x ${title} agregado${qty>1?'s':''} al pedido.`);
+        });
+      }
+
+      // Cerrar modal
+      if (closeModalBtn) {
+        closeModalBtn.addEventListener('click', () => {
+          if (modal) modal.classList.remove('active');
+        });
+      }
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.classList.remove('active');
+        });
+      }
+
+// Finalizar pedido
+const finalizarPedidoBtn = document.getElementById('finalizar-pedido');
+
+finalizarPedidoBtn.addEventListener('click', async () => { 
+    if (pedido.length === 0) {
+        alert("Tu carrito está vacío. Por favor, añade productos antes de finalizar.");
+        return;
+    }
+
+    // 1. CAPTURAR LOS NUEVOS VALORES DEL FORMULARIO
+    const nombre = document.getElementById('nombre-cliente').value.trim();
+    const direccion = document.getElementById('direccion-cliente').value.trim();
+    const nota = document.getElementById('nota-cliente').value.trim();
+
+    // 2. VALIDAR CAMPOS REQUERIDOS
+    if (!nombre) {
+        alert("Por favor, ingresa tu Nombre para la orden.");
+        document.getElementById('nombre-cliente').focus();
+        return;
+    }
+    if (!direccion) {
+        alert("Por favor, ingresa la Dirección de Entrega.");
+        document.getElementById('direccion-cliente').focus();
+        return;
+    }
+
+    const totalElement = document.getElementById('total-pedido');
+    const total = parseFloat(totalElement.textContent.replace('Total: $', '')) || 0;
+
+    // 3. CREAR EL OBJETO DE LA ORDEN CON LOS NUEVOS CAMPOS
+    const nuevaOrden = {
+        total: total,
+        productos: pedido,
+        fecha: firebase.firestore.FieldValue.serverTimestamp(), 
+        estado: 'Pendiente',
+        
+        // ¡NUEVOS CAMPOS AGREGADOS AQUÍ!
+        nombreCliente: nombre,
+        direccionEntrega: direccion,
+        notaCliente: nota || '(Sin notas)', // Si no hay nota, guarda una cadena por defecto
+
+    };
+
+    try {
+        // 4. ENVIAR A FIRESTORE
+        await db.collection('Solicitudes').add(nuevaOrden);
+
+        alert("✅ ¡Pedido enviado correctamente a cocina!");
+        
+        // 5. Limpiar la interfaz y el formulario
+        pedido = [];
+        renderPedido(); 
+        document.getElementById('nombre-cliente').value = '';
+        document.getElementById('direccion-cliente').value = '';
+        document.getElementById('nota-cliente').value = '';
+
+
+    } catch (error) {
+        console.error("Error al añadir el pedido:", error);
+        alert("❌ Error al enviar el pedido. Verifica tu conexión y las reglas de Firebase.");
+    }
+});
+
+
+     }
+
+
+// Variable global para almacenar el pedido
+let pedido = [];
+// Variable global para almacenar el ID del ítem que está actualmente en el modal
+let currentModalItemId = null;
+
+
+/*
+ * Busca un ítem por su ID en todo el objeto menuData
+ */
+function findItemById(itemId) {
+    for (const sectionKey in menuData) {
+        if (menuData.hasOwnProperty(sectionKey)) {
+            const item = menuData[sectionKey].items.find(i => i.id === itemId);
+            if (item) {
+                // También guardamos la sección para el ícono
+                item.sectionIcon = menuData[sectionKey].icon; 
+                return item;
+            }
+        }
+    }
+    return null;
+}
+
+/*
+ * Abre y rellena el modal con la información de un ítem
+ */
+function openItemModalById(itemId) {
+    const item = findItemById(itemId);
+    const modal = document.getElementById('modal');
+    const modalIconElement = document.getElementById('modal-icon');
+
+    if (item && modal) {
+        // ... (Lógica para llenar currentModalItemId, title, price, etc.) ...
+        currentModalItemId = itemId; 
+
+        document.getElementById('modal-title').textContent = item.name;
+        document.getElementById('modal-description').textContent = item.description;
+        document.getElementById('modal-size').textContent = item.size;
+        document.getElementById('modal-time').textContent = item.time;
+        document.getElementById('modal-price').textContent = item.price;
+        document.getElementById('modal-qty').value = 1;
+
+        // PARTE CLAVE: Inyectar la imagen
+        modalIconElement.innerHTML = ''; // Limpiar cualquier contenido existente (como el emoji)
+        const img = document.createElement('img');
+        img.src = item.image; // URL del archivo, ej: 'imagen.png'
+        img.alt = item.name;
+        
+        // Estilos básicos para la imagen dentro del modal-icon
+        img.style.width = '300px';
+        img.style.height = '300px';
+        img.style.objectFit = 'cover'; // Usa 'cover' para que ocupe todo el espacio o 'contain' para que se vea completa
+        img.style.borderRadius = '10%'; // Opcional: si quieres que la imagen sea circular
+
+        modalIconElement.appendChild(img);
+        
+        // Muestra el modal
+        modal.classList.add('active');
+    } else {
+        console.error(`Ítem con ID: ${itemId} no encontrado.`);
+    }
+}
+
+/*
+ * Lógica para añadir el ítem al pedido (ejemplo)
+ */
+function addToPedido(itemDetails) {
+    // Aquí puedes buscar el ítem completo si lo necesitas, o usar los detalles
+    // que ya pasaste al llamar a esta función desde el event listener del modal
+    const item = findItemById(currentModalItemId);
+    
+    if (item && itemDetails.quantity > 0) {
+        // Crear un objeto de pedido
+        const orderItem = {
+            id: currentModalItemId,
+            name: itemDetails.name,
+            price: itemDetails.price,
+            quantity: itemDetails.quantity
+            // Puedes agregar más propiedades del ítem original si las necesitas
+        };
+        
+        pedido.push(orderItem);
+        console.log("Pedido actual:", pedido); 
+    }
+    renderPedido();
+    // Limpiar el ID actual del modal
+    currentModalItemId = null;
+}
+
+
+
+    // Iniciar la generación del menú al cargar DOM
+    document.addEventListener('DOMContentLoaded', initializeMenu);
+ /*llama a pedido*/
+   </script>
+  <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99a1ac25a2eae3b6',t:'MTc2MjQwMTUwNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+
+
+
+
+<div id="pedido-resumen" class="pedido-flotante">
+
+<script>
+ /*AL PARECER AQUI ESTOY HACIENDO LA BASE DE DATO Y ESTAS SON REFERENCIAS A LA APP FIREBASE*/
+
+ 
+
+</script>
+  <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-firestore.js"></script>
+
+ 
+<script>
+ 
+/*configuracion de firebase, esto me lo dio la pag web*/
+      const firebaseConfig = {
+      apiKey: "AIzaSyAPQawyRE7RSV-x-hmM7YpaMcHiopOXO2A",
+      authDomain: "rexty-burguer-pedido-c-e.firebaseapp.com",
+      projectId: "rexty-burguer-pedido-c-e",
+      storageBucket: "rexty-burguer-pedido-c-e.appspot.com",
+      messagingSenderId: "568039871121",
+      appId: "1:568039871121:web:272977da93a24fdddb6530"
+      };
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+</script>
+
+
+
+  <div id="info-pedido" class="info-pedido" style="
+    background: #ffffff; 
+    border: 5px solid #295a22;
+    box-shadow: 20px 20px 20px #000000a8;
+    padding: 15px; 
+    margin-top: 20px; 
+    border-radius: 25px;
+    margin-left: 50px;
+    margin-right: 50px;
+">
+
+  <center>
+    <h3 style="filter: drop-shadow(0 0px 40px rgba(0, 0, 0, 0.384)); color: #295a22; font-size: 50px; font-family: 'MiFuente1' ; display: block; font-weight: 600; margin-bottom: 3px;">Tu Pedido 🛒</h3>
+    <br>
+    </center>
+    <div id="lista-pedido">
+        <p style="filter: drop-shadow(0 0px 40px rgba(0, 0, 0, 0.938)); color: #67852c; font-size: 20px; font-family: 'MiFuente1' ; display: block; font-weight: 600; margin-bottom: 3px;" >Aún no hay productos.</p>
+    </div>
+    <br>
+    <div id="total-pedido" style="color: #ffd900; font-size: 30px; font-family: 'MiFuente1' ; display: block; font-weight: 600; margin-bottom: 3px;">Total: $0.00</div>
+    
+    <br>
+    <br>
+    </div>
+
+<div id="info-cliente" class="info-cliente" style="
+    background: #8cac4d; 
+    border: 5px solid #295a22; 
+    padding: 15px; 
+    margin-top: 20px; 
+    border-radius: 25px;
+    margin-left: 50px;
+    margin-right: 50px;
+">
+    <h2 style="margin-top: 0; border-bottom: 2px solid #ccc; padding-bottom: 5px; font-size: 30px; font-family: 'MiFuente1' ;">Datos de Entrega</h3>
+
+    <div style="margin-bottom: 10px;">
+        <label for="nombre-cliente" style="filter: drop-shadow(0 0px 40px rgba(0, 0, 0, 0.938)); color: #ffffff; font-size: 20px; font-family: 'MiFuente1' ; display: block; font-weight: 600; margin-bottom: 3px;">Nombre:</label>
+        <input type="text" id="nombre-cliente" placeholder="Tu nombre" required style="filter: drop-shadow(0 0px 0px ); width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+    </div>
+
+    <div style="margin-bottom: 10px;">
+        <label for="direccion-cliente" style=" color: #ffffff; font-size: 20px; font-family: 'MiFuente1' ; display: block; font-weight: 600; margin-bottom: 3px;">Dirección de Entrega:</label>
+        <input type="text" id="direccion-cliente" placeholder="Calle, número, colonia" required style="filter: drop-shadow(0 0px 0px );width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+    </div>
+
+    <div style="margin-bottom: 10px;">
+        <label for="nota-cliente" style="filter: drop-shadow(0 0px 40px rgba(0, 0, 0, 0.938)); color: #ffffff; font-size: 20px; font-family: 'MiFuente1' ; display: block; font-weight: 600; margin-bottom: 3px;">Nota / Comentarios:</label>
+        <textarea id="nota-cliente" placeholder="Ej: Sin cebolla, extra mayonesa, etc." rows="3" style="filter: drop-shadow(0 0px 0px );width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; resize: vertical;"></textarea>
+    </div>
+</div>
+
+<br>
+<div id="pedido-resumen" class="pedido-flotante">
+  <center>
+  <button id="finalizar-pedido" style="padding:10px; width: 94%;height: 70px; alignment-baseline: center; border-radius: 25px; background:#094b0c; font-size: 25px; font-family: 'MiFuente1'; color:white; border:none;; box-shadow: 10px 10px 10px black;">¡Finalizar Pedido!</button>
+</center>
+</div>
+<BR>
+  <center>
+  <button id="REGRESARCLIENTE" style="padding:10px; width: 94%;height: 70px; alignment-baseline: center; border-radius: 25px; background:#328f37; font-size: 25px; font-family: 'MiFuente1'; color:white; border:none;; box-shadow: 10px 10px 10px black;">Volver a Inicio</button>
+</center>
+  <script>
+    document.getElementById('REGRESARCLIENTE').addEventListener('click', function() {
+        window.location.href = 'CLIENTE.html';
+    });
+  </script>
+</BR>
+<br>
+<br>
+
+<script>
+
+
+  
+function renderPedido() {
+    const listaPedidoElement = document.getElementById('lista-pedido');
+    const totalPedidoElement = document.getElementById('total-pedido');
+    let total = 0;
+    let pedidoHTML = '';
+
+    if (pedido.length === 0) {
+        listaPedidoElement.innerHTML = '<p>Aún no hay productos.</p>';
+        totalPedidoElement.textContent = 'Total: $0.00';
+        return;
+    }
+
+    pedido.forEach(item => {
+        // Asegurarse de que el precio sea numérico para el cálculo
+        const priceNum = parseFloat(item.price) || 0; 
+        const subtotal = priceNum * item.quantity;
+        total += subtotal;
+
+        pedidoHTML += `
+            <div class="item-pedido" style="border-bottom: 1px solid #eee; padding: 5px 0;">
+                <span style="filter: drop-shadow(0 0px 40px rgba(0, 0, 0, 0.938)); color: #67852c; font-size: 30px; font-family: 'MiFuente1' ;">° ${item.quantity}x ${item.name}</span>
+                <span style="filter: drop-shadow(0 0px 40px rgba(0, 0, 0, 0.938)); color: #ffd900;; font-size: 30px; font-family: 'MiFuente1' ; float: right;">$${subtotal.toFixed(2)}</span>
+            
+            </div>
+        `;
+    });
+
+    listaPedidoElement.innerHTML = pedidoHTML;
+    totalPedidoElement.textContent = `Total: $${total.toFixed(2)}`;
+}
+  </script>
+
+  </body>
+</html>

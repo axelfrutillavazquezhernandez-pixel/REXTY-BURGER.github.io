@@ -1,0 +1,385 @@
+/* fuentes */
+@font-face {
+    font-family: "MiFuente1";
+    src: url("fonts/FredokaOne-Regular.ttf") format("truetype"),
+         url("fonts/FredokaOne.woff") format("woff");
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "MiFuente2";
+    src: url("fonts/BukhariScript.ttf") format("truetype"),
+         url("fonts/BukhariScript.woff") format("woff");
+    font-weight: normal;
+    font-style: normal;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: "MiFuente1", Arial, sans-serif;
+}
+
+p, footer p, label, header { /* Agregado 'label' */
+    font-family: "MiFuente1", Roboto, sans-serif;
+}
+
+
+/* ESTILOS GENERALES DE LOS HTML (INDEXADOS) */
+body {
+    height:100%;
+    box-sizing:border-box;
+    margin: 0;
+    font-family: 'MiFuente1', sans-serif;
+    background-image:url(RecursosGraficos/fonodmenu.png) ;
+    background-color: #9fb870;
+    color: white;
+    /* Asegura que el contenido crezca y use el espacio */
+    min-height: 100vh; 
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    text-align: center;
+    background-image:url(RecursosGraficos/FONDOHEAD.png) ;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-color: #74913b;
+    padding: 15px 0 0; /* Ajuste de padding para un mejor manejo del espacio */
+    position: relative;
+}
+
+h1 {
+    margin: 0;
+    font-size: 1.6em;
+}
+
+/* Menu de diferentes ventanas */
+nav {
+    position: relative;
+    margin-top: 10px;
+    padding: 10px 0;
+}
+
+nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+nav ul li a {
+    text-decoration: none;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 8px;
+    background-color: #113121;
+    transition: background 0.3s;
+    display: block;
+}
+
+nav ul li a:hover {
+    background-color: #74913b; /* Cambié el hover a un color distinto */
+}
+
+/* Boton para telefono movil */
+.menu-toggle {
+    display: none;
+    background: #113121;
+    color: white;
+    font-size: 1.8em;
+    border: none;
+    position: absolute;
+    right: 15px;
+    top: -5px; /* Ajuste la posición */
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 5px;
+    z-index: 20; /* Asegurar que esté encima del menú */
+}
+
+/* Contenido principal */
+main.site {
+    flex-grow: 1; /* Permite que el contenido principal ocupe el espacio restante */
+}
+
+footer {
+    text-align: center;
+    background-image:url(RecursosGraficos/FONDOfoter.png) ;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-color: #74913b;
+    padding: 15px; /* Ajuste de padding */
+    font-size: 0.9em;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: auto; /* Empuja el footer hacia abajo */
+}
+
+.logo-img {
+    height: 100px;
+    padding: 50px;
+    max-width: 100%; /* Mejorar responsividad */
+    width: auto;
+    filter: drop-shadow(0 0px 40px rgba(0, 0, 0, 0.938));
+    display: inline-block;
+    object-fit: contain;
+}
+
+/* MEDIA QUERIES para responsividad */
+
+/* Pantallas medianas (tabletas y pequeñas laptops) */
+@media (max-width: 900px) {
+    nav ul {
+        gap: 8px;
+    }
+}
+
+
+
+/* Cambia tamaños o más bien los ajusta para el telefono (hasta 768px) */
+@media (max-width: 768px) {
+    /* Header */
+    header {
+        padding-top: 5px; /* Menos padding en la parte superior */
+    }
+    
+    /* Botón de menú */
+    .menu-toggle {
+        display: block;
+    }
+
+    /* Ocultar el menú por defecto */
+    nav ul {
+        display: none;
+        flex-direction: column;
+        background: rgba(17, 49, 33, 0.95); /* Fondo semitransparente */
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        text-align: left; /* Alineación para menú vertical */
+    }
+    
+    /* Mostrar el menú */
+    nav ul.visible {
+        display: flex;
+        padding: 10px;
+    }
+    
+    /* Enlaces del menú */
+    nav ul li {
+        width: 100%; /* Cada enlace ocupa el ancho completo */
+        margin: 5px 0;
+    }
+
+    nav ul li a {
+        text-align: center;
+        padding: 12px 15px; /* Más área de toque */
+    }
+    
+    /* Contenido principal */
+    main.site {
+        padding: 10px;
+        gap: 10px;
+    }
+    
+    .logo-img {
+        height: 70px; /* Ajuste para el logo en móvil */
+    }
+    
+    .logo-img3 {
+        height: 100px; /* Ajuste para el nombre/logo grande */
+    }
+    
+    /* Redes sociales en móvil: forzarlas a dos líneas */
+    .image-container {
+        justify-content: space-evenly;
+    }
+}
+
+
+
+/* Pantallas muy pequeñas (menos de 480px) */
+@media (max-width: 480px) {
+    .image-container {
+        /* Permite que las imágenes floten o se apilen mejor si es necesario */
+        flex-direction: row; 
+        flex-wrap: wrap; 
+        justify-content: space-around;
+        padding: 0;
+    }
+    
+    .image-container .contenedor {
+        margin: 8px;
+    }
+    
+    .imagen {
+        width: 60px; 
+        height: 60px;
+        box-shadow: 0px 0px 8px 8px #113121; /* Sombra más pequeña */
+    }
+}
+
+/* Código CSS interno (movido desde el INDEX.HTML) */
+/*--------------------------------------------------*/
+
+:root{
+    /* Las variables se definieron arriba, se mantienen por completitud */
+    --bg:#aac279;
+    --brand:#74913b;
+    --nav:#113121;
+    --white:#ffffff;
+}
+
+/* Layout principal */
+.site {
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+    align-items:center;
+    padding:10px;
+    gap:16px;
+    /* Box-sizing ya definido en body */
+}
+
+/* tarjetas */
+.card {
+    width:min(980px, 95%);
+    height:auto; 
+    padding: 10px;
+    max-width:1500px;
+    background:#ffffff;
+    border-radius:12px;
+    padding:20px;
+    box-shadow:0 10px 20px rgba(0, 0, 0, 0.4);
+    text-align:center;
+}
+
+.card h2 {
+    margin:0 0 8px;
+    font-size:clamp(18px,3.2vw,24px);
+    color:#12321b;
+}
+
+.card p {
+    margin:0;
+    color:#3b5a3e;
+    font-size:clamp(13px,2.2vw,15px);
+}
+
+@media (max-width:480px){
+    .card {padding:15px;}
+}
+
+
+/* bienvenida en una línea con la imagen */
+.welcome{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    flex-wrap: wrap; /* Añadido */
+}
+.welcome h2{
+    margin:0;
+    font-size:clamp(18px,2.5vw,22px);
+    color:#12321b;
+    font-weight:700;
+}
+.logo-img2 {
+    height: 35px;
+    width: auto;
+    display: inline-block;
+    object-fit: contain;
+}
+
+.logo-img3 {
+    height: clamp(100px, 15vw, 150px);
+    max-width: 100%;
+    width: auto;
+    filter: drop-shadow(0 0px 10px rgba(113, 134, 55, 0.938));
+    display: inline-block;
+    object-fit: contain;
+}
+
+/* Estilos de Redes Sociales */
+.imagen {
+    border-radius: 50%;
+    box-shadow: 0px 0px 15px 15px #113121;
+    cursor: pointer;
+    width: clamp(60px, 15vw, 100px); 
+    height: clamp(60px, 15vw, 100px);
+    transition: transform 0.3s ease;
+}
+
+.contenedor:hover .imagen {
+    -webkit-transform: scale(1.1);
+    transform: scale(1.1);
+}
+
+.image-container {
+    display: flex; 
+    flex-direction: row; 
+    justify-content: space-around; 
+    align-items: center; 
+    width: 100%; 
+    padding: 10px 0;
+    flex-wrap: wrap; 
+    margin-top: 15px;
+}
+
+.image-container .contenedor {
+    margin: 10px; 
+    flex-basis: auto;
+}
+
+#lienzoMapa {
+    width: 100%; 
+    height: 300px;
+    margin: 20px auto; 
+    border: 8px solid; 
+    border-color: #113121; 
+    box-shadow: 0px 10px 40px #113121; 
+}
+
+@media (max-width: 768px) {
+    header {
+        padding-top: 0px;
+        background-image: url(RecursosGraficos/FONDOHEADMOVIL.png); 
+        background-size: cover;
+        background-position: center top;
+    }
+   
+}
+
+@media (max-width: 768px) {
+    .logo-img {
+    height: 50px;
+    max-width:90%; 
+    width: auto;
+    padding: 0px;
+    filter: drop-shadow(0 0px 40px rgba(0, 0, 0, 0.938));
+    display: inline-block;
+    object-fit: contain;
+
+    }
+    
+}
+
+button
+{
+      background-color:#12321b;
+      color:white;
+      border:none;
+      padding:10px 20px;
+      border-radius:15px;
+      cursor:pointer;
+      font-family: MiFuente1, sans-serif;
+      font-size:clamp(13px,2.2vw,15px);
+      box-shadow:0 4px 6px rgba(0, 0, 0, 0.1);
+    }

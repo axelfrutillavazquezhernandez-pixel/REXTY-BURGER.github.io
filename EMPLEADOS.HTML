@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedidos de Cocina - Empleados</title>
+    <link rel="stylesheet" href="estilosG.css">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+</head>
+<body>
+    
+    <header>
+        <br>
+        <h6>
+            <img src="RecursosGraficos/logoSF.png" alt="REX-TY BURGUER" class="logo-img">
+        </h6>
+        
+        <nav>
+            <button class="menu-toggle" aria-label="Abrir menú">☰</button>
+            <ul class="menu">
+                <li><a href="INDEX.HTML">Inicio</a></li>
+                <li><a href="EMPLEADOS.html">Empleados</a></li>
+            </ul>
+        </nav>
+        <br>
+        <br>
+    </header>
+
+<script type="module">
+    const contenidoEmpleados = document.getElementById("contenido-empleados");
+    const cerrarSesionBtn = document.getElementById("cerrarSesion");
+
+    function cerrarSesion() {
+        console.log("Cerrando sesión de empleado...");
+        // 1. Elimina la clave de sesión del empleado
+        sessionStorage.removeItem('empleadoNombre');
+        window.location.href = "INDEX.html"; 
+    }
+
+    function verificarAccesoEmpleado() {
+        const nombreEmpleado = sessionStorage.getItem('empleadoNombre');
+
+        if (nombreEmpleado) {
+            console.log(`Acceso concedido para: ${nombreEmpleado}`);
+            // ⭐ ACCIÓN CLAVE: Mostrar el contenido de la página
+            contenidoEmpleados.style.display = 'block'; 
+        } else {
+            console.log("Acceso no autorizado. Redirigiendo a login.");
+            // Redirige al LOGIN si no hay sesión
+            window.location.href = "VALIDARADMIN.html";
+        }
+    }
+
+    if (cerrarSesionBtn) {
+        cerrarSesionBtn.addEventListener('click', cerrarSesion);
+    }
+  
+    verificarAccesoEmpleado();
+</script>
+</script>
+
+
+
+
+
+
+    <style>
+
+      .card {
+      width:min(95%,100%);
+       height:100%;
+      max-width:1500px;
+      background:#ffffff;
+      border-radius:12px;
+      padding:1px;
+      box-shadow:0 10px 20px rgba(0, 0, 0, 0.692);
+      text-align:center;
+    }
+
+    .card2{
+      width:min(90%,100%);
+       height:90%;
+      max-width:1500px;
+      background:#86a1674f;
+      border-radius:12px;
+      padding:1px;
+      box-shadow:0 10px 20px rgba(0, 0, 0, 0.692);
+      text-align:center;
+    }
+
+    .card h2 {
+      margin:0 0 8px;
+      font-size:clamp(18px,3.2vw,24px);
+      color:#12321b;
+    }
+    .card h4 {
+      margin:0 0 8px;
+      font-size:clamp(18px,3.2vw,24px);
+      color:#052c10;
+    }
+    .card ul {
+      margin:0;
+      padding:0;
+      list-style-type:none;
+      color:#000000;
+      font-size:clamp(13px,2.2vw,15px);
+    }
+
+    .card p {
+      margin:0;
+      color:#3b5a3e;
+      font-size:clamp(13px,2.2vw,15px);
+    }
+
+    .card p1 {
+      margin:0;
+      color:#ffe600;
+      font-size:clamp(13px,2.2vw,15px);
+    }
+
+    h1 {
+      color:#12321b;
+    }
+
+
+    button
+{
+      background-color:#12321b;
+      color:white;
+      border:none;
+      padding:10px 20px;
+      border-radius:15px;
+      cursor:pointer;
+      font-family: MiFuente1, sans-serif;
+      font-size:clamp(13px,2.2vw,15px);
+      box-shadow:0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+      /* Imagen del logo principal del header */
+        @media (max-width: 768px) {
+            .logo-img {
+                height: 70px; /* Ajuste que ya tenías */
+            }
+        }
+
+    </style>
+    <center>
+    <main>
+        <br>
+        <br>
+        <section class="card" id="titulo">
+        <br>
+        <h1>Pedidos Pendientes</h1>
+        <br>
+        </section>
+
+        <br>
+        <section class="card" id="pedidos">
+        <br>
+        <div id="lista-pedidos-empleado">
+            <p>Cargando pedidos...</p>
+        </div>
+
+<br>
+        <button id="cerrarSesion">Cerrar Sesión</button>
+<BR></BR>
+        <br>
+        </section>
+
+        <BR></BR>
+        <br>  <br> 
+        <br> 
+    </main>
+</center>
+    <footer>
+        <p>&copy; 2025 REX-TY BURGUER. Todos los derechos reservados.</p>
+    </footer>
+    
+    <script>
+        // Script para el menú
+        const toggle = document.querySelector('.menu-toggle');
+        const menu = document.querySelector('.menu');
+        toggle.addEventListener('click', () => {
+            menu.classList.toggle('visible');
+        });
+    </script>
+    
+    <script type="module">
+        // Importar funciones de Auth para protección de ruta
+       // import { auth } from "./firebase.js"; 
+       // import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+        
+        // Importar las funciones de empleado.js
+        import { cargarPedidosEnTiempoReal, marcarComoListo } from "./empleado.js";
+
+        // 1. PROTEGER RUTA: Redirige si el usuario no está logueado
+     /*   onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                window.location.href = "INDEX.html"; 
+            }
+        });
+*/
+        // 2. ASIGNAR FUNCIONES GLOBALES: Necesario para que el botón 'onclick' del HTML funcione
+        window.marcarComoListo = marcarComoListo; 
+
+        // 3. INICIAR LA ESCUCHA: Cargar pedidos al iniciar
+        document.addEventListener('DOMContentLoaded', cargarPedidosEnTiempoReal);
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script type="module" src="prb.js"></script>
+      <link rel="stylesheet" href="estilosG.css">
+
+  
+  <title >Inicio de Secion</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f8f8f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    form {
+      background-color: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      width: 300px;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background-color: #134d0c;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #66bb5e;
+    }
+  </style>
+</head>
+<body>
+
+    <form id="loginForm"> <h2 style="color: #134d0c;">Iniciar Sesión</h2> 
+        
+        <input type="email" id="correo" placeholder="Correo electrónico" required>
+        <input type="password" id="contrasena" placeholder="Contraseña" required>
+        
+        <br>
+        <br>
+        
+        <button type="submit">Ingresar</button>
+        
+        <p class="toggle-link" style="text-align: center; margin-top: 10px;">
+            ¿No tienes cuenta? <a href="registro.html" style="color: #134d0c;">Regístrate aquí</a>
+        </p>
+
+        <p id="mensaje" style="color:green; text-align: center; margin-top: 10px;"></p>
+    </form>
+
+    <script type="module">
+        import { auth } from "./firebase.js"; 
+        import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js"; 
+      
+
+        // Usamos el ID de formulario actualizado
+        const form = document.getElementById("loginForm"); 
+        const mensaje = document.getElementById("mensaje");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            // Capturar Correo y Contraseña
+            const correo = document.getElementById("correo").value;
+            const contrasena = document.getElementById("contrasena").value;
+
+            try {
+                const userCredential = await signInWithEmailAndPassword(auth, correo, contrasena);
+                
+                console.log("Usuario autenticado:", userCredential.user.email);
+                
+                mensaje.style.color = "green";
+                mensaje.textContent = "✅ Inicio de Sesión exitoso, redirigiendo...";
+                
+                setTimeout(() => {
+                    window.location.href = "cliente.html"; 
+                }, 1500);
+
+            } catch (error) {
+                console.error("Error al iniciar sesión:", error);
+                mensaje.style.color = "red";
+                
+                let errorMessage = "Ocurrió un error inesperado.";
+                if (error.code === 'auth/wrong-password') {
+                    errorMessage = 'Contraseña incorrecta.';
+                } else if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-email') {
+                    errorMessage = 'Usuario no encontrado o correo electrónico inválido.';
+                }
+
+                mensaje.textContent = `⚠️ Error: ${errorMessage}`;
+            }
+        });
+    </script>
+</body>

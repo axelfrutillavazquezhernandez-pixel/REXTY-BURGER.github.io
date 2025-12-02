@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>REX-TY BURGUER - Inicio</title>
+  <style>
+
+    :root{
+      --bg:#aac279;
+      --brand:#74913b;
+      --nav:#113121;
+      --white:#ffffff;
+    }
+
+    /* Base */
+    html, body {
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+     background: var(--bg);
+  
+      color:#0b2b12;
+      height:100%;
+       overflow: hidden; /* bloquea todo scroll */
+    }
+
+    body {
+      overflow-y: auto; /* permitir scroll si hay muchas secciones */
+    }
+
+    /* Layout */
+    .site {
+      display:flex;
+      flex-direction:column;
+      min-height:100vh;
+      align-items:center;
+      padding:0px;
+      gap:16px;
+    }
+
+    .card {
+      width:min(980px,100%);
+       height:100%;
+      max-width:1500px;
+      background:#ffffff;
+      border-radius:12px;
+      padding:1px;
+      box-shadow:0 8px 30px rgba(3,10,6,0.06);
+      text-align:center;
+    }
+
+    .card h2 {
+      margin:0 0 8px;
+      font-size:clamp(18px,3.2vw,24px);
+      color:#12321b;
+    }
+
+    .card p {
+      margin:0;
+      color:#3b5a3e;
+      font-size:clamp(13px,2.2vw,15px);
+    }
+
+    /* Ajustes para móviles */
+    @media (max-width:480px){
+      .card {padding:14px;}
+    }
+
+     /* Imagen de logo en lugar de texto */
+        .logo-img {
+            height: 70px;
+            max-width: 3000px;
+            width: auto;
+            display: inline-block;
+            object-fit: contain;
+        }
+
+        @media (max-width: 768px) {
+            .logo-img {
+                height: 70px;
+            }
+            /* ...existing responsive rules... */
+        }
+
+         /* bienvenida en una línea con la imagen */
+    .welcome{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+    }
+    .welcome h2{
+      margin:0;
+      font-size:clamp(18px,2.5vw,22px);
+      color:#12321b;
+      font-weight:700;
+    }
+   .logo-img2 {
+            height: 35px;
+            max-width: 3000px;
+            width: auto;
+            display: inline-block;
+            object-fit: contain;
+        }
+
+        .logo-img3 {
+            height: 150px;
+            max-width: 3000px;
+            width: auto;
+            display: inline-block;
+            object-fit: contain;
+        }
+  </style>
+</head>
+<body>
+  <main class="site" role="main">
+
+    <p> </p>
+    <p> </p>
+    
+
+    <section class="card" id="bienvenido">
+        <br>
+
+        <img src="nombre.png" alt="REX-TY BURGUER" class="logo-img3">
+      <br>
+      <div class="welcome">
+        <br>
+        
+        <h2>Bienvenido a :</h2>
+        <img src="logoSF.png" alt="REX-TY BURGUER" class="logo-img2">
+      </div>
+      
+      <br>
+      <p>Bienvenidos a nuestro sitio web</p>
+      <br>
+      
+    </section>
+
+    <section class="card" id="quienes-somos">
+        <br>
+      <h2>¿Quiénes somos?</h2>
+      <br>
+      <p>Somos un emprendimiento familiar en crecimiento. Elaboramos hamburguesas y hot dogs con nuestra receta casera, conservando el sabor y la tradición de casa.</p>
+    <br>
+</section>
+
+    <section class="card" id="contacto">
+        <br>
+      <h2>Contacto</h2>
+      <br>
+      <p>numero de toscano</p>
+      <br>
+    </section>
+
+    <section class="card" id="redes">
+      <br>
+        <h2>Redes Sociales</h2>
+        <br>
+      <p>SIguenos en nuestras redes sociales para ser el primero en esterarte de nuestras promociones especiales.</p>
+<br>
+<CENTER>
+    
+    <div class="image-container">
+    <BR><BR>
+ 
+  <div class="contenedor">
+    <img class="imagen imagen2" src="instagramlog.png" alt="Instagram" height="100" width="100" data-link="https://www.instagram.com/rex_ty_burger?igsh=Ymt3Y3Z6MWRoanh1">
+  </div>
+  <BR><BR><BR><BR>
+  <div class="contenedor">
+    <img class="imagen imagen3" src="whatsapp.png" alt="WhatsApp" height="100" width="100" data-link="https://wa.me/522291075185">
+  </div>
+  <BR><BR><BR><BR>
+  <div class="contenedor">
+    <img class="imagen imagen4" src="facebooklog.png" alt="Facebook" height="100" width="100" data-link="https://www.facebook.com/share/1DU57cFy2V/">
+  </div>
+  <BR><BR><BR><BR>
+  <div class="contenedor">
+    <img class="imagen imagen5" src="tiktoklog.png" alt="TikTok" height="100" width="100" data-link="https://www.tiktok.com/@axelito_en_la_interweb">
+  </div>
+  <BR><BR><BR><BR>
+    <BR><BR><BR><BR>
+</div>
+</CENTER>
+  <script>
+    
+const imagenes = document.querySelectorAll('.imagen');
+
+imagenes.forEach(imagen => {
+  imagen.addEventListener('click', () => {
+    const link = imagen.dataset.link;
+    window.open(link, '_blank');
+
+    // Agregamos la clase 'active' para iniciar la animación
+    imagen.classList.add('active');
+
+    // Eliminamos la clase 'active' después de un tiempo (por ejemplo, 0.5 segundos)
+    setTimeout(() => {
+      imagen.classList.remove('active');
+    }, 500);
+  });
+});
+   
+  </script>
+
+
+<style type="text/css">
+ 
+ .imagen {
+      border-radius: 50%;
+      box-shadow: 0px 0px 15px 15px #113121;
+      cursor: pointer;
+    }
+
+    .contenedor:hover .imagen {
+      -webkit-transform: scale(1.3);
+      transform: scale(1.3);
+    }
+
+    .image-container {
+  display: flex; 
+  flex-direction: row; 
+  justify-content: space-between; 
+  align-items: center; 
+  width: 90%; 
+}
+
+.image-container img {
+  margin: 10px; 
+}
+
+   
+
+
+    
+
+
+</style>
+      
+    </section>
+
+    <section class="card" id="ubicacion">
+      
+      <br>  
+      <h2>Ubicación</h2>
+      <br>
+      <p>C. Huitzilopochtli, esquina monte Alban, Loc. El Tejar, Col. México, Medellín de Bravo, Ver.</p>
+<br><br>
+<style>
+#lienzoMapa {width: 500px; height: 500px; margin: 0 auto; border: 5px solid; }
+</style>
+
+<script src="https://maps.googleapis.com/maps/api/js?v=3.exp"></script>
+<script>
+ /*19.09975583138415, -96.15783449163105
+   19.08193976271353, -96.15394052157008*/
+var initialLatitude = 19.08193976271353; 
+var initialLongitude = -96.15394052157008; 
+
+function initialize() {
+  var mapOptions = {
+    zoom: 17, 
+    center: new google.maps.LatLng(initialLatitude, initialLongitude)
+  };
+  map = new google.maps.Map(document.getElementById('lienzoMapa'), mapOptions);
+}
+
+google.maps.event.addDomListener(window, 'load', initialize);
+</script>
+ <div id="lienzoMapa"></div>
+<br>
+<p></p>
+
+</section>
+<br>
+<br>
+
+<br>
+<br>
+
+  </main>
+</body>
+</html>

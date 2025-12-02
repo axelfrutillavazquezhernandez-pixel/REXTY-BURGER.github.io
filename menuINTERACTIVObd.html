@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="es">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menú Interactivo</title>
+  <link rel="stylesheet" href="menuS.css">
+  <script src="/_sdk/element_sdk.js"></script>
+  
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container">
+   <header class="header">
+    <h1 id="menu-title">Nuestras Promociones Destacadas</h1>
+    <p id="menu-subtitle">Descubre nuestros deliciosos combos</p>
+   </header>
+    <div id="combos" class="menu-section active"> </div>
+    </div>
+
+   <div id="hamburguesas" class="menu-section active">
+    </div>
+
+  </div>
+  <div id="modal" class="modal">
+   <div class="modal-content">
+    <button class="close-button" id="close-modal">×</button>
+    <div class="modal-icon" id="modal-icon"></div>
+    <h2 class="modal-title" id="modal-title"></h2>
+    <p class="modal-description" id="modal-description"></p>
+    <div class="modal-details">
+     <div class="detail-row"><span class="detail-label">Tamaño:</span> <span class="detail-value" id="modal-size"></span>
+     </div>
+     <div class="detail-row"><span class="detail-label">Tiempo de preparación:</span> <span class="detail-value" id="modal-time"></span>
+     </div>
+    </div>
+    <div class="modal-price" id="modal-price"></div>
+   </div>
+  </div>
+  <script>
+
+    // BASE DE DATOS CENTRAL 
+    
+    const menuData = {
+      // Clave de la sección: (debe coincidir con el 'id' de la sección en HTML)
+      
+     combos: {
+        icon: '🎉',
+        name: 'Combos',
+        items: [
+          {
+            id: 'trio',
+            name: 'Trio',
+            description: 'poner descripcion',
+            price: '$110',
+            size: '1 persona',
+            time: '10-12 min',
+            calories: '980 kcal',
+            image: 'ImagenesProductos/C_TRIO.png'
+          },
+          {
+            id: 'jochos-pareja',
+            name: 'Jochos Pareja',
+            description: 'poner descripcion',
+            price: '$95',
+            size: '2 personas',
+            time: '8-10 min',
+            calories: '1200 kcal',
+            image: 'ImagenesProductos/C_JOCHOS_PAREJA.png'
+          },
+          {
+            id: 'jocho-soltero',
+            name: 'Jocho Soltero',
+            description: 'poner descripcion',
+            price: '$65',
+            size: '1 persona',
+            time: '7-9 min',
+            calories: '730 kcal',
+            image: 'ImagenesProductos/C_JOCHO_SOLTERO.png'
+          },
+          {
+            id: 'chistorex',
+            name: 'Chistorex',
+            description: 'poner descripcion',
+            price: '$120',
+            size: '1 persona',
+            time: '15-18 min',
+            calories: '1130 kcal',
+            image: 'ImagenesProductos/C_CHISTORREX.png'
+          },
+          {
+            id: 'rexty-box',
+            name: 'Rexty Box',
+            description: 'poner descripcion',
+            price: '$120',
+            size: '1 persona',
+            time: '12-15 min',
+            calories: '1250 kcal',
+            image: 'ImagenesProductos/C_REXTY_BOX.png'
+          },
+          {
+            id: 'rexty-box-2',
+            name: 'Rexty Box 2',
+            description: 'poner descripcion',
+            price: '$100',
+            size: '2 personas',
+            time: '15-18 min',
+            calories: '1680 kcal',
+            image: 'ImagenesProductos/C_REXTY_BOX_2.png'
+          },
+          {
+            id: 'rexty-box-3',
+            name: 'Rexty Box 3',
+            description: 'poner descripcion',
+            price: '$120',
+            size: '1 persona',
+            time: '15-18 min',
+            calories: '1380 kcal',
+            image: 'ImagenesProductos/C_REXTY_BOX_3.png'
+          }
+        ]
+      }
+    };
+  
+    // Configuración por defecto
+    const defaultConfig = {
+      menu_title: "Nuestro Menú",
+      menu_subtitle: "Descubre nuestros deliciosos platillos",
+      primary_color: "#ff6b6b",
+      background_color: "#667eea",
+      surface_color: "#ffffff",
+      text_color: "#333333",
+      secondary_action_color: "#764ba2"
+    };
+
+    /*
+     * Crea el HTML de un solo ítem del menú.
+     */
+    function createMenuItemHTML(item) {
+      return `
+        <div class="menu-item" data-item="${item.id}">
+          <img class="item-icon" src="${item.image}" alt="${item.name}" 
+            onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">
+          <div class="item-name">${item.name}</div>
+          <div class="item-price">${item.price}</div>
+        </div>
+      `;
+    }
+
+    /*
+     * Llena una sección del menú con platillos agrupados en grid de 2.
+     */
+    function populateMenuSection(sectionId, items) {
+      const sectionElement = document.getElementById(sectionId);
+      if (!sectionElement) return;
+
+      let sectionHTML = '';
+      
+      // Agrupa los items en bloques de 2 
+      for (let i = 0; i < items.length; i += 2) {
+        const item1 = items[i];
+        const item2 = items[i + 1];
+
+        let gridContent = createMenuItemHTML(item1);
+        if (item2) {
+          gridContent += createMenuItemHTML(item2);
+        }
+
+        sectionHTML += `<div class="menu-grid">${gridContent}</div>`;
+      }
+
+      sectionElement.innerHTML = sectionHTML;
+    }
+
+    /*
+     * pestañas de navegación
+     */
+    function generateTabs() {
+      const tabsContainer = document.getElementById('tabs-container');
+      tabsContainer.innerHTML = '';
+      
+      let isFirst = true;
+
+      for (const sectionKey in menuData) {
+        if (menuData.hasOwnProperty(sectionKey)) {
+          const section = menuData[sectionKey];
+          const buttonClass = isFirst ? 'tab-button active' : 'tab-button';
+          const button = document.createElement('button');
+          
+          button.className = buttonClass;
+          button.dataset.section = sectionKey;
+          button.innerHTML = `${section.icon} ${section.name}`;
+          
+          tabsContainer.appendChild(button);
+          isFirst = false;
+        }
+      }
+    }
+
+   
+    function initializeMenu() {
+      
+      for (const sectionKey in menuData) {
+        if (menuData.hasOwnProperty(sectionKey)) {
+          populateMenuSection(sectionKey, menuData[sectionKey].items);
+        }
+      }
+      
+      attachEventListeners();
+    }
+
+  
+    function attachEventListeners() {
+      const tabButtons = document.querySelectorAll('.tab-button');
+      const menuSections = document.querySelectorAll('.menu-section');
+      const modal = document.getElementById('modal');
+      const closeModalBtn = document.getElementById('close-modal');
+
+      // 1. Eventos de Pestañas
+      tabButtons.forEach(button => {
+        button.addEventListener('click', () => {
+          const section = button.dataset.section;
+          
+          tabButtons.forEach(btn => btn.classList.remove('active'));
+          button.classList.add('active');
+          
+          menuSections.forEach(sec => sec.classList.remove('active'));
+          const targetSection = document.getElementById(section);
+          if (targetSection) {
+            targetSection.classList.add('active');
+          }
+
+          // Lógica de recoloreado (manteniéndose de tu código original)
+          if (window.elementSdk && window.elementSdk.config) {
+            const primaryColor = window.elementSdk.config.primary_color || defaultConfig.primary_color;
+            const surfaceColor = window.elementSdk.config.surface_color || defaultConfig.surface_color;
+            const textColor = window.elementSdk.config.text_color || defaultConfig.text_color;
+            
+            tabButtons.forEach(btn => {
+              btn.style.background = surfaceColor;
+              btn.style.color = textColor;
+            });
+            button.style.background = primaryColor;
+            button.style.color = surfaceColor;
+          }
+        });
+      });
+
+      // 2. Eventos de Elementos del Menú (Modal)
+      const allItems = document.querySelectorAll('.menu-item');
+      allItems.forEach(item => {
+        item.addEventListener('click', () => {
+          const itemId = item.dataset.item;
+          
+          // Buscar el item en toda la estructura de menuData
+          let data = null;
+          for (const sectionKey in menuData) {
+            data = menuData[sectionKey].items.find(i => i.id === itemId);
+            if (data) break;
+          }
+
+          if (data) {
+            const modalIcon = document.getElementById('modal-icon');
+            // Usar la imagen y los datos correctos
+            modalIcon.innerHTML = `<img src="${data.image}" alt="${data.name}" style="width: 100px; height: 100px; border-radius: 15px; object-fit: cover; box-shadow: 0 4px 12px rgba(0,0,0,0.2);" onerror="this.src=''; this.alt='Imagen no disponible'; this.style.display='none';">`;
+            document.getElementById('modal-title').textContent = data.name;
+            document.getElementById('modal-description').textContent = data.description;
+            document.getElementById('modal-size').textContent = data.size;
+            document.getElementById('modal-time').textContent = data.time;
+            document.getElementById('modal-price').textContent = data.price;
+            
+            modal.classList.add('active');
+          }
+        });
+      });
+
+      // 3. Eventos del Modal
+      closeModalBtn.addEventListener('click', () => {
+        modal.classList.remove('active');
+      });
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.classList.remove('active');
+        }
+      });
+    }
+
+    // Lógica de configuración SDK (mantenida de tu código)
+    async function onConfigChange(config) {
+      const menuTitle = config.menu_title || defaultConfig.menu_title;
+      const menuSubtitle = config.menu_subtitle || defaultConfig.menu_subtitle;
+      const primaryColor = config.primary_color || defaultConfig.primary_color;
+      const backgroundColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const secondaryActionColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+
+      document.getElementById('menu-title').textContent = menuTitle;
+      document.getElementById('menu-subtitle').textContent = menuSubtitle;
+
+      document.body.style.background = `linear-gradient(135deg, ${backgroundColor} 0%, ${secondaryActionColor} 100%)`;
+
+      const tabButtons = document.querySelectorAll('.tab-button');
+      tabButtons.forEach(button => {
+        button.style.background = surfaceColor;
+        button.style.color = textColor;
+        if (button.classList.contains('active')) {
+          button.style.background = primaryColor;
+          button.style.color = surfaceColor;
+        }
+      });
+
+      const menuItems = document.querySelectorAll('.menu-item');
+      menuItems.forEach(item => {
+        item.style.background = surfaceColor;
+        const itemName = item.querySelector('.item-name');
+        const itemPrice = item.querySelector('.item-price');
+        if (itemName) itemName.style.color = textColor;
+        if (itemPrice) itemPrice.style.color = primaryColor;
+      });
+
+      const modalContent = document.querySelector('.modal-content');
+      if (modalContent) {
+        modalContent.style.background = surfaceColor;
+      }
+
+      const modalTitle = document.getElementById('modal-title');
+      if (modalTitle) modalTitle.style.color = textColor;
+
+      const modalPrice = document.getElementById('modal-price');
+      if (modalPrice) modalPrice.style.color = primaryColor;
+
+      const closeButton = document.getElementById('close-modal');
+      if (closeButton) closeButton.style.background = primaryColor;
+
+      const detailValues = document.querySelectorAll('.detail-value');
+      detailValues.forEach(value => {
+        value.style.color = textColor;
+      });
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig: defaultConfig,
+        onConfigChange: onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                config.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_color || defaultConfig.primary_color,
+              set: (value) => {
+                config.primary_color = value;
+                window.elementSdk.setConfig({ primary_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["menu_title", config.menu_title || defaultConfig.menu_title],
+          ["menu_subtitle", config.menu_subtitle || defaultConfig.menu_subtitle]
+        ])
+      });
+    }
+
+    // Iniciar la generación del menú
+    window.onload = initializeMenu;
+
+  </script>
+  <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99a1ac25a2eae3b6',t:'MTc2MjQwMTUwNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+ </body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REX-TY BURGER</title>
+    <link rel="stylesheet" href="estilosG.css">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+  <style>
+  
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    iframe {
+      width: 95%;
+      height: 85vh;
+      border: none;
+      border-radius: 20px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Responsivo */
+    @media (max-width: 768px) {
+      iframe {
+        width: 98%;
+        height: 80vh;
+        border-radius: 15px;
+      }
+    }
+
+
+  /* Imagen del logo principal del header */
+        @media (max-width: 768px) {
+            .logo-img {
+                height: 70px; /* Ajuste que ya tenías */
+            }
+        }
+
+  </style>
+</head>
+
+  <header>
+    <h6>
+      <br>
+      <img src="RecursosGraficos/logoSF.png" alt="REX-TY BURGUER" class="logo-img">
+      <br>
+    </h6>
+    <nav>
+      <button class="menu-toggle" aria-label="Abrir menú">☰</button>
+      <ul class="menu">
+        <li><a href="INDEX.HTML">Inicio</a></li>
+        <li><a href="SOBRENOSOTROS.HTML">Sobre Nosotros</a></li>
+        <li><a href="PROMOCIONES.html">Promociones</a></li>
+        <li><a href="CLIENTE.html">Clientes</a></li>
+        <li><a href="EMPLEADOS.html">Empleados</a></li>
+      </ul>
+    </nav>
+
+    <br><br>
+  </header>
+
+  <body>
+    
+    <center>
+        <br>
+        <br>
+        <br>
+    <section class="card" id="objetivo">
+            <br>
+            <h2>Objetivo</h2>
+            <p>Seguir creciendo sin perder lo que nos hace únicos: ese sabor casero que nos distingue, la calidad en cada ingrediente y el ambiente familiar que convierte cada visita en un regreso a casa. Queremos llegar más lejos sin olvidar nuestras raíces, haciendo que cada bocado siga contando una historia de tradición y pasión. </p>
+    </section>
+<br>
+    <section class="card" id="mision">
+            <br>
+            <h2>Mision</h2>
+            <p>Acercar a la comunidad a través del sabor y la alegría de compartir. Elaboramos nuestras hamburguesas y hot-dogs con los ingredientes más frescos y la receta familiar que nos ha acompañado desde siempre, porque creemos que la buena comida une y alegra el corazón.</p>
+    </section>
+<br>
+    <section class="card" id="vision">
+            <br>
+            <h2>Vision</h2>
+            <p>Ser reconocidos por la todo el Estado de Veracruz como el restaurante familiar por excelencia, manteniendo la estabilidad del negocio y nuestro compromiso innegociable con la calidad de nuestros productos , la tradición familiar y la gestión sustentable a largo plazo. </p>
+    </section>
+<br>
+    <section class="card" id="valores">
+            <br>
+            <h2>Valores</h2>
+            <p><b>Calidad:</b>  Nos esforzamos por ofrecer productos frescos y deliciosos en cada bocado. <br>
+              <b>Tradición:</b> Mantenemos viva la receta familiar que ha sido el corazón de nuestro restaurante desde sus inicios. <br>
+              <b>Servicio Familiar:</b> Creemos en crear un ambiente acogedor donde cada cliente se sienta como en casa. <br>
+              <b>Compromiso Comunitario:</b> Apoyamos a nuestra comunidad local y fomentamos relaciones duraderas con nuestros clientes. <br>
+              <b>Sustentabilidad:</b> Nos comprometemos a prácticas responsables que protejan el medio ambiente para las futuras generaciones.</p>
+            
+    </section>
+  <br>
+    </center>
+
+    <br>
+
+    </main>
+    
+    
+   
+  </body>
+
+
+  <footer>
+    <p>&copy; 2025 REX-TY BURGUER. Todos los derechos reservados.</p>
+  </footer>
+ <script>
+    const toggle = document.querySelector('.menu-toggle');
+    const menu = document.querySelector('.menu');
+    toggle.addEventListener('click', () => {
+      menu.classList.toggle('visible');
+    });
+  </script>
+  
+</html>
